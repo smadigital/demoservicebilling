@@ -1,8 +1,8 @@
 /**
  * Invoices view and document management
  */
-import { api } from "../api.js";
-import { state } from "../state.js";
+import { api } from "../api.js?v=5";
+import { state } from "../state.js?v=5";
 import {
   escapeHtml,
   money,
@@ -16,9 +16,9 @@ import {
   setPageTitle,
   today,
   field,
-} from "../utils.js";
-import { openModal, closeModal, getDialog } from "../components/modal.js";
-import { documentBrand, whatsappShareUrl } from "../components/brand.js";
+} from "../utils.js?v=5";
+import { openModal, closeModal, getDialog } from "../components/modal.js?v=5";
+import { documentBrand, whatsappShareUrl } from "../components/brand.js?v=5";
 
 export function invoiceTable(rows, compact = false) {
   if (!rows || !rows.length) {

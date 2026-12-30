@@ -2,12 +2,12 @@
  * Application Entry Point & Router
  * Modular Billing Application
  */
-import { api, setSessionExpiredHandler } from "./api.js";
-import { state, refreshCommon, resetState } from "./state.js";
-import { notify, pageError } from "./utils.js";
-import { closeModal, getDialog } from "./components/modal.js";
-import { showAuthScreen } from "./views/auth.js";
-import { renderDashboard } from "./views/dashboard.js";
+import { api, setSessionExpiredHandler } from "./api.js?v=5";
+import { state, refreshCommon, resetState } from "./state.js?v=5";
+import { notify, pageError } from "./utils.js?v=5";
+import { closeModal, getDialog } from "./components/modal.js?v=5";
+import { showAuthScreen } from "./views/auth.js?v=5";
+import { renderDashboard } from "./views/dashboard.js?v=5";
 import {
   renderInvoices,
   openInvoice,
@@ -15,17 +15,17 @@ import {
   openPaymentForm,
   shareInvoicePdf,
   deleteDocument,
-} from "./views/invoices.js";
-import { renderQuotes, openQuote } from "./views/quotes.js";
-import { renderCustomers, openCustomerForm } from "./views/customers.js";
-import { renderServices, openServiceForm } from "./views/services.js";
-import { renderAssets, openAssetForm, getAssetById } from "./views/assets.js";
-import { renderPaymentHistory, exportPaymentHistory } from "./views/payments.js";
+} from "./views/invoices.js?v=5";
+import { renderQuotes, openQuote } from "./views/quotes.js?v=5";
+import { renderCustomers, openCustomerForm } from "./views/customers.js?v=5";
+import { renderServices, openServiceForm } from "./views/services.js?v=5";
+import { renderAssets, openAssetForm, getAssetById } from "./views/assets.js?v=5";
+import { renderPaymentHistory, exportPaymentHistory } from "./views/payments.js?v=5";
 import {
   renderSettings,
   openPasswordResetForm,
   openUserForm,
-} from "./views/settings.js";
+} from "./views/settings.js?v=5";
 
 const appShell = document.querySelector(".app-shell");
 const authScreen = document.querySelector("#auth-screen");

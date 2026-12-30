@@ -1,7 +1,7 @@
 /**
  * Document branding and sharing helpers
  */
-import { escapeHtml, dateFormat, money, statusPill } from "../utils.js";
+import { escapeHtml, dateFormat, money, statusPill } from "../utils.js?v=5";
 
 export function documentBrand(settings, label, number, status) {
   const businessName = escapeHtml(settings?.business_name || "SMADemo Technologies");

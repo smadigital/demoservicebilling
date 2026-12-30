@@ -1,8 +1,8 @@
 /**
  * Client Assets & Digital Portfolio view
  */
-import { api } from "../api.js";
-import { state } from "../state.js";
+import { api } from "../api.js?v=5";
+import { state } from "../state.js?v=5";
 import {
   escapeHtml,
   money,
@@ -15,8 +15,8 @@ import {
   notify,
   field,
   today,
-} from "../utils.js";
-import { openModal, closeModal } from "../components/modal.js";
+} from "../utils.js?v=5";
+import { openModal, closeModal } from "../components/modal.js?v=5";
 
 const ASSET_SEGMENTS = [
   "Web Application",

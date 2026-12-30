@@ -1,8 +1,8 @@
 /**
  * Quotations & Estimates view
  */
-import { api } from "../api.js";
-import { state } from "../state.js";
+import { api } from "../api.js?v=5";
+import { state } from "../state.js?v=5";
 import {
   escapeHtml,
   money,
@@ -12,9 +12,9 @@ import {
   heading,
   emptyState,
   setPageTitle,
-} from "../utils.js";
-import { openModal } from "../components/modal.js";
-import { documentBrand, whatsappShareUrl } from "../components/brand.js";
+} from "../utils.js?v=5";
+import { openModal } from "../components/modal.js?v=5";
+import { documentBrand, whatsappShareUrl } from "../components/brand.js?v=5";
 
 export function quoteTable(rows) {
   if (!rows || !rows.length) {
