@@ -18,8 +18,8 @@ import { openModal, closeModal } from "../components/modal.js";
 export function serviceTable(rows) {
   if (!rows || !rows.length) {
     return emptyState(
-      "Your service catalogue is ready",
-      "Add your billable services and set default prices and tax rates."
+      "Your product catalogue is ready",
+      "Add your billable products and set default prices and tax rates."
     );
   }
 
@@ -28,7 +28,7 @@ export function serviceTable(rows) {
       <table>
         <thead>
           <tr>
-            <th>Service</th>
+            <th>Product</th>
             <th>Segment</th>
             <th>Description</th>
             <th>Price</th>
@@ -61,24 +61,24 @@ export function serviceTable(rows) {
 }
 
 export function renderServices() {
-  setPageTitle("Services");
+  setPageTitle("Products");
   const content = document.querySelector("#page-content");
   if (!content) return;
 
   const actionBtn = state.access.services_manage
-    ? `<button class="button primary" data-action="new-service">＋ Add service</button>`
+    ? `<button class="button primary" data-action="new-service">＋ Add product</button>`
     : "";
 
   content.innerHTML = `
     ${heading(
       "YOUR WORK, YOUR WAY",
-      "Services",
-      "Configure your service catalogue with default pricing and tax percentages.",
+      "Products",
+      "Configure your product catalogue with default pricing and tax percentages.",
       actionBtn
     )}
     <section class="content-card">
       <div class="toolbar">
-        <input class="search" id="service-search" type="search" placeholder="Search services…" />
+        <input class="search" id="service-search" type="search" placeholder="Search products…" />
         <span class="stat-caption">${state.services.length} total</span>
       </div>
       <div id="service-table">${serviceTable(state.services)}</div>
@@ -99,7 +99,7 @@ export function openServiceForm(service = null, onSaved = null) {
   const isEdit = !!service;
   const body = `
     <form id="service-form" class="form-grid">
-      ${field("Service name", "name", service?.name || "", "text", true)}
+      ${field("Product name", "name", service?.name || "", "text", true)}
       ${field("Segment", "segment", service?.segment || "Web & App Development", "text", true)}
       ${field("Price (₹)", "price", service ? rupees(service.price_paise) : "", "number", true)}
       <div class="field">
@@ -116,11 +116,11 @@ export function openServiceForm(service = null, onSaved = null) {
   `;
 
   openModal(
-    isEdit ? "Edit service" : "Add a service",
-    "Set the service name, base pricing, and default tax rate.",
+    isEdit ? "Edit product" : "Add a product",
+    "Set the product name, base pricing, and default tax rate.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="service-form">${isEdit ? "Save changes" : "Add service"}</button>`
+     <button class="button primary" type="submit" form="service-form">${isEdit ? "Save changes" : "Add product"}</button>`
   );
 
   document.querySelector("#service-form")?.addEventListener("submit", async (event) => {
@@ -132,7 +132,7 @@ export function openServiceForm(service = null, onSaved = null) {
         body: JSON.stringify(values),
       });
       closeModal();
-      notify(isEdit ? "Service updated." : "Service added.");
+      notify(isEdit ? "Product updated." : "Product added.");
       if (typeof onSaved === "function") {
         onSaved();
       }

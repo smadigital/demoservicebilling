@@ -557,7 +557,7 @@ function renderClientDashboard(data, content) {
           <span class="hero-status-pill"><span class="pulse-dot-green"></span> Portfolio Active</span>
         </div>
         <h1>Welcome, ${customerName}</h1>
-        <p class="hero-subtitle">Your total digital asset valuations, active services, invoices, quotes, and payment history.</p>
+        <p class="hero-subtitle">Your total digital asset valuations, active products, invoices, quotes, and payment history.</p>
       </div>
       <div class="hero-actions">
         <button type="button" class="button secondary hero-btn" data-goto="assets"><span>◈</span> My Assets</button>

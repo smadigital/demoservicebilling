@@ -293,7 +293,7 @@ export function openDocumentForm(type, onCreated = null) {
         <table class="line-items">
           <thead>
             <tr>
-              <th>Service / description</th>
+              <th>Product / description</th>
               <th>Qty</th>
               <th>Rate (₹)</th>
               <th>Tax %</th>
@@ -424,7 +424,7 @@ export function addLine() {
 
   const row = document.createElement("tr");
   row.innerHTML = `
-    <td data-label="Service / description">
+    <td data-label="Product / description">
       <div class="line-item-main">
         <select class="item-select"><option value="">Custom item…</option>${options}</select>
         <input class="item-description" aria-label="Item description" placeholder="Description" required />

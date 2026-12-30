@@ -114,8 +114,8 @@ export async function renderSettings(selectedUserId = null, onNavigate = null) {
                  <div class="access-list">
                    ${accessToggle("customers_view", "View customers", "Allow user to see customer directory and select clients for invoices.", false, targetPermissions)}
                    ${accessToggle("customers_manage", "Add and edit customers", "Allow user to create customers or update contact details.", false, targetPermissions)}
-                   ${accessToggle("services_view", "View services", "Allow user to view service catalogue and base pricing.", false, targetPermissions)}
-                   ${accessToggle("services_manage", "Add and edit services", "Allow user to modify services and change default rates.", false, targetPermissions)}
+                   ${accessToggle("services_view", "View products", "Allow user to view product catalogue and base pricing.", false, targetPermissions)}
+                   ${accessToggle("services_manage", "Add and edit products", "Allow user to modify products and change default rates.", false, targetPermissions)}
                    ${accessToggle("quotes", "Quotes / Estimates", "Allow user to prepare, send, and convert quotes to invoices.", false, targetPermissions)}
                    ${accessToggle("invoices", "Invoices", "Allow user to create, edit, and view invoices.", false, targetPermissions)}
                    ${accessToggle("invoices_send", "Send invoices & PDFs", "Allow user to share documents via WhatsApp or download PDFs.", false, targetPermissions)}
@@ -137,7 +137,7 @@ export async function renderSettings(selectedUserId = null, onNavigate = null) {
             <button class="button primary" id="btn-reset-demo" type="button" style="width:100%;margin-bottom:8px">
               ↺ Reset to Demo Data
             </button>
-            <small class="muted-note">Restores sample clients (Acme Global, Stellar Media, etc.), services, quotes, and sample invoices (Paid, Partial, Overdue).</small>
+            <small class="muted-note">Restores sample clients (Acme Global, Stellar Media, etc.), products, assets, quotes, and sample invoices (Paid, Partial, Overdue).</small>
           </div>
         </div>
 
