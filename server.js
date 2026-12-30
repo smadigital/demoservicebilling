@@ -311,7 +311,15 @@ const invoiceSchemaReady = (async () => {
 })();
 
 app.use(express.json({ limit: "1mb" }));
-app.use(express.static(path.join(__dirname, "public")));
+app.use(
+  express.static(path.join(__dirname, "public"), {
+    setHeaders(res, filePath) {
+      if (/\.(html|css|js)$/i.test(filePath)) {
+        res.setHeader("Cache-Control", "no-cache");
+      }
+    },
+  })
+);
 
 const badRequest = (message) => Object.assign(new Error(message), { status: 400 });
 const notFound = (message) => Object.assign(new Error(message), { status: 404 });
