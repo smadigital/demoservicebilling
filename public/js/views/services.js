@@ -29,6 +29,7 @@ export function serviceTable(rows) {
         <thead>
           <tr>
             <th>Service</th>
+            <th>Segment</th>
             <th>Description</th>
             <th>Price</th>
             <th>Tax</th>
@@ -41,6 +42,7 @@ export function serviceTable(rows) {
               (service) => `
             <tr>
               <td><strong>${escapeHtml(service.name)}</strong></td>
+              <td><span class="status sent">${escapeHtml(service.segment || "Web & App Development")}</span></td>
               <td>${escapeHtml(service.description || "—")}</td>
               <td><strong>${money(service.price_paise)}</strong></td>
               <td>${Number(service.tax_rate)}%</td>
@@ -86,7 +88,7 @@ export function renderServices() {
   document.querySelector("#service-search")?.addEventListener("input", () => {
     const query = (document.querySelector("#service-search")?.value || "").toLowerCase();
     const filtered = state.services.filter((s) =>
-      `${s.name} ${s.description}`.toLowerCase().includes(query)
+      `${s.name} ${s.segment || ""} ${s.description}`.toLowerCase().includes(query)
     );
     const tableEl = document.querySelector("#service-table");
     if (tableEl) tableEl.innerHTML = serviceTable(filtered);
@@ -98,6 +100,7 @@ export function openServiceForm(service = null, onSaved = null) {
   const body = `
     <form id="service-form" class="form-grid">
       ${field("Service name", "name", service?.name || "", "text", true)}
+      ${field("Segment", "segment", service?.segment || "Web & App Development", "text", true)}
       ${field("Price (₹)", "price", service ? rupees(service.price_paise) : "", "number", true)}
       <div class="field">
         <label for="tax_rate">Default tax (%)</label>

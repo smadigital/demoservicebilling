@@ -49,7 +49,7 @@ export function quoteTable(rows) {
               <td>
                 <button class="table-action" data-quote="${quote.id}"><span>👁</span> Open / Print</button>
                 ${
-                  state.access.invoices && quote.status !== "declined"
+                  state.access.invoices && state.authenticatedUser?.role !== "client" && quote.status !== "declined"
                     ? ` <button class="table-action" data-convert-quote="${quote.id}"><span>⚡</span> Convert</button>`
                     : ""
                 }

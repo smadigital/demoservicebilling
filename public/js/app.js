@@ -19,6 +19,7 @@ import {
 import { renderQuotes, openQuote } from "./views/quotes.js";
 import { renderCustomers, openCustomerForm } from "./views/customers.js";
 import { renderServices, openServiceForm } from "./views/services.js";
+import { renderAssets, openAssetForm, getAssetById } from "./views/assets.js";
 import { renderPaymentHistory, exportPaymentHistory } from "./views/payments.js";
 import {
   renderSettings,
@@ -42,7 +43,12 @@ export function enterApplication(user) {
 
   if (profileName) profileName.textContent = user.display_name;
   if (profileRole) {
-    profileRole.textContent = user.role === "admin" ? "Administrator" : "Sales Staff";
+    profileRole.textContent =
+      user.role === "admin"
+        ? "Administrator"
+        : user.role === "client"
+        ? "Client Portal"
+        : "Sales Staff";
   }
   if (accountToggle) {
     accountToggle.textContent = user.display_name.charAt(0).toUpperCase();
@@ -56,6 +62,9 @@ export function enterApplication(user) {
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.hidden = user.role !== "admin";
   });
+  document.querySelectorAll(".admin-or-client").forEach((el) => {
+    el.hidden = !["admin", "client"].includes(user.role);
+  });
 
   navigate("dashboard");
 }
@@ -65,19 +74,28 @@ export async function navigate(page) {
   try {
     await refreshCommon();
 
-    if (state.authenticatedUser?.role !== "admin") {
-      const requiredAccess = {
-        invoices: "invoices",
-        quotes: "quotes",
-        customers: "customers_view",
-        services: "services_view",
-        payments: null,
-        settings: null,
-      }[page];
+    const role = state.authenticatedUser?.role;
+    if (role !== "admin") {
+      if (role === "client") {
+        if (!["dashboard", "assets", "invoices", "quotes", "payments"].includes(page)) {
+          page = "dashboard";
+          state.currentPage = page;
+        }
+      } else {
+        const requiredAccess = {
+          assets: "assets_view",
+          invoices: "invoices",
+          quotes: "quotes",
+          customers: "customers_view",
+          services: "services_view",
+          payments: null,
+          settings: null,
+        }[page];
 
-      if (requiredAccess === null || (requiredAccess && !state.access[requiredAccess])) {
-        page = "dashboard";
-        state.currentPage = page;
+        if (requiredAccess === null || (requiredAccess && !state.access[requiredAccess])) {
+          page = "dashboard";
+          state.currentPage = page;
+        }
       }
     }
 
@@ -88,6 +106,9 @@ export async function navigate(page) {
     switch (page) {
       case "dashboard":
         await renderDashboard();
+        break;
+      case "assets":
+        await renderAssets();
         break;
       case "invoices":
         await renderInvoices();
@@ -147,6 +168,9 @@ content?.addEventListener("click", (event) => {
       renderServices();
     });
   }
+  if (button.dataset.action === "new-asset") {
+    openAssetForm(null, () => renderAssets());
+  }
   if (button.dataset.action === "new-user") {
     openUserForm((id) => renderSettings(id, navigate));
   }
@@ -174,6 +198,10 @@ content?.addEventListener("click", (event) => {
       renderServices();
     });
   }
+  if (button.dataset.editAsset) {
+    const asset = getAssetById(button.dataset.editAsset);
+    if (asset) openAssetForm(asset, () => renderAssets());
+  }
 
   // Navigation jumps
   if (button.dataset.goto) {
@@ -181,6 +209,17 @@ content?.addEventListener("click", (event) => {
   }
 
   // Deletion
+  if (button.dataset.deleteAsset) {
+    const assetId = Number(button.dataset.deleteAsset);
+    if (window.confirm(`Delete asset "${button.dataset.assetName}"?`)) {
+      api(`/api/assets/${assetId}`, { method: "DELETE", body: "{}" })
+        .then(() => {
+          notify("Asset deleted.");
+          return renderAssets();
+        })
+        .catch((err) => notify(err.message, true));
+    }
+  }
   if (button.dataset.deleteInvoice) {
     deleteDocument("invoice", button.dataset.deleteInvoice, button.dataset.documentNumber, () => {
       navigate(state.currentPage);

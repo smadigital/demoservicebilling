@@ -20,6 +20,8 @@ export const state = {
     invoices: false,
     invoices_send: false,
     payments: false,
+    assets_view: false,
+    assets_manage: false,
   },
   salesAccess: {},
 };
@@ -61,6 +63,8 @@ export function resetState() {
     invoices: false,
     invoices_send: false,
     payments: false,
+    assets_view: false,
+    assets_manage: false,
   };
   state.salesAccess = { ...state.access };
 }

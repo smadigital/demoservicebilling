@@ -8,11 +8,13 @@ import {
   escapeHtml,
   money,
   dateFormat,
+  statusPill,
   heading,
   emptyState,
   setPageTitle,
 } from "../utils.js";
 import { invoiceTable } from "./invoices.js";
+import { quoteTable } from "./quotes.js";
 
 export async function renderDashboard() {
   setPageTitle("Dashboard");
@@ -20,7 +22,14 @@ export async function renderDashboard() {
   if (!content) return;
 
   const data = await api("/api/dashboard");
-  state.invoiceCache = data.recent_invoices;
+  state.invoiceCache = data.recent_invoices || [];
+  state.quoteCache = data.recent_quotes || [];
+
+  if (data.is_client) {
+    renderClientDashboard(data, content);
+    return;
+  }
+
   const collected = (data.recent_payments || []).reduce(
     (sum, payment) => sum + payment.amount_paise,
     0
@@ -521,6 +530,347 @@ function initDashboardCharts(data) {
       if (window._statusChartInstance) {
         window._statusChartInstance.setActiveElements([]);
         window._statusChartInstance.update();
+      }
+    });
+  });
+}
+
+function renderClientDashboard(data, content) {
+  setPageTitle("Client Portal");
+  const customerName = escapeHtml(data.customer?.name || state.authenticatedUser?.display_name || "Client");
+  const customerSegment = escapeHtml(data.customer?.segment || "Enterprise");
+  const totalAssetsValue = data.total_assets_value_paise || 0;
+  const totalMaint = data.total_annual_maintenance_paise || 0;
+  const totalBilled = data.total_billed_paise || 0;
+  const totalPaid = data.total_collected_paise || 0;
+  const outstanding = data.outstanding_paise || 0;
+  const segments = data.assets_by_segment || [];
+  const assets = data.assets || [];
+
+  const segmentColors = ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#06b6d4", "#8b5cf6"];
+
+  content.innerHTML = `
+    <div class="dashboard-hero-card">
+      <div class="hero-left">
+        <div class="hero-badge-row">
+          <span class="hero-eyebrow">✦ CLIENT PORTAL · ${customerSegment.toUpperCase()}</span>
+          <span class="hero-status-pill"><span class="pulse-dot-green"></span> Portfolio Active</span>
+        </div>
+        <h1>Welcome, ${customerName}</h1>
+        <p class="hero-subtitle">Your total digital asset valuations, active services, invoices, quotes, and payment history.</p>
+      </div>
+      <div class="hero-actions">
+        <button type="button" class="button secondary hero-btn" data-goto="assets"><span>◈</span> My Assets</button>
+        <button type="button" class="button primary hero-btn" data-goto="invoices"><span>▤</span> My Invoices</button>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Total Assets Value</span>
+          <span class="stat-icon">◈</span>
+        </div>
+        <p class="stat-value">${money(totalAssetsValue)}</p>
+        <p class="stat-caption">${data.active_assets_count || 0} active of ${data.total_assets_count || 0} total assets</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Annual Maintenance</span>
+          <span class="stat-icon">⚙</span>
+        </div>
+        <p class="stat-value">${money(totalMaint)}</p>
+        <p class="stat-caption">Yearly SLA & support coverage</p>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-top">
+          <span>Total Paid</span>
+          <span class="stat-icon">✓</span>
+        </div>
+        <p class="stat-value">${money(totalPaid)}</p>
+        <p class="stat-caption">Out of ${money(totalBilled)} total billed</p>
+      </article>
+
+      <article class="stat-card ${data.overdue_count > 0 ? "stat-card-alert" : ""}">
+        <div class="stat-top">
+          <span>Balance Due</span>
+          <span class="stat-icon ${data.overdue_count > 0 ? "icon-alert" : ""}">₹</span>
+        </div>
+        <p class="stat-value ${data.overdue_count > 0 ? "text-danger" : ""}">${money(outstanding)}</p>
+        <p class="stat-caption">${
+          data.overdue_count > 0
+            ? `${data.overdue_count} overdue invoice(s) need attention`
+            : `${data.quote_count || 0} quote(s) & ${data.invoice_count || 0} invoice(s)`
+        }</p>
+      </article>
+    </div>
+
+    <div class="dashboard-analytics-grid">
+      <section class="panel chart-panel">
+        <div class="panel-heading chart-heading">
+          <div>
+            <div class="chart-title-wrap">
+              <h2>Asset Portfolio by Segment</h2>
+              <span class="chart-pill-badge badge-purple">${segments.length} Segments</span>
+            </div>
+            <p class="chart-subtitle">Distribution of your total asset valuation across technology segments</p>
+          </div>
+          <button class="text-link" data-goto="assets">View all assets →</button>
+        </div>
+
+        <div class="portfolio-container">
+          <div class="doughnut-canvas-wrap">
+            <canvas id="clientAssetSegmentChart" height="195"></canvas>
+            <div class="doughnut-center-pill">
+              <strong>${data.total_assets_count || 0}</strong>
+              <small>Assets</small>
+            </div>
+          </div>
+
+          <div class="status-legend-grid">
+            ${
+              segments.length
+                ? segments
+                    .map(
+                      (seg, idx) => `
+                  <div class="status-legend-card" data-index="${idx}">
+                    <div class="legend-header">
+                      <span class="legend-dot" style="background:${segmentColors[idx % segmentColors.length]};"></span>
+                      <span class="legend-label">${escapeHtml(seg.segment)}</span>
+                      <span class="legend-badge">${seg.count} asset${seg.count === 1 ? "" : "s"}</span>
+                    </div>
+                    <strong class="legend-val">${money(seg.total_value_paise)}</strong>
+                  </div>`
+                    )
+                    .join("")
+                : emptyState("No assets yet", "Assets assigned to your account will appear here.")
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="panel chart-panel">
+        <div class="panel-heading chart-heading">
+          <div>
+            <div class="chart-title-wrap">
+              <h2>Billing & Payment Activity</h2>
+              <span class="chart-pill-badge badge-green">✦ 6-Month Trend</span>
+            </div>
+            <p class="chart-subtitle">Monthly invoiced amounts vs. payments settled</p>
+          </div>
+          <button class="text-link" data-goto="payments">Payment history →</button>
+        </div>
+        <div class="chart-canvas-container">
+          <canvas id="revenueFlowChart" height="230"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel dashboard-activity-panel">
+      <div class="panel-heading activity-panel-heading">
+        <div class="activity-tab-nav" role="tablist">
+          <button type="button" class="activity-tab-btn active" data-client-tab="assets">
+            <span class="tab-icon">◈</span> My Assets
+            <span class="tab-count-pill">${assets.length}</span>
+          </button>
+          <button type="button" class="activity-tab-btn" data-client-tab="invoices">
+            <span class="tab-icon">▤</span> Invoices
+            <span class="tab-count-pill">${data.recent_invoices?.length || 0}</span>
+          </button>
+          <button type="button" class="activity-tab-btn" data-client-tab="quotes">
+            <span class="tab-icon">▧</span> Quotes
+            <span class="tab-count-pill">${data.recent_quotes?.length || 0}</span>
+          </button>
+          <button type="button" class="activity-tab-btn" data-client-tab="payments">
+            <span class="tab-icon">✓</span> Payments
+            <span class="tab-count-pill">${data.recent_payments?.length || 0}</span>
+          </button>
+        </div>
+        <button class="text-link" id="client-view-all-link" data-goto="assets">View all assets →</button>
+      </div>
+
+      <div id="client-tab-assets" class="tab-content-pane">
+        ${
+          assets.length
+            ? `<div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset Name</th>
+                      <th>Segment</th>
+                      <th>Asset Value</th>
+                      <th>Annual Maint.</th>
+                      <th>Status</th>
+                      <th>Renewal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${assets
+                      .map(
+                        (a) => `
+                      <tr>
+                        <td><strong>${escapeHtml(a.name)}</strong></td>
+                        <td><span class="status sent">${escapeHtml(a.segment)}</span></td>
+                        <td><strong>${money(a.asset_value_paise)}</strong></td>
+                        <td>${money(a.annual_maintenance_paise)}</td>
+                        <td>${statusPill(a.status)}</td>
+                        <td>${dateFormat(a.renewal_date)}</td>
+                      </tr>`
+                      )
+                      .join("")}
+                  </tbody>
+                </table>
+              </div>`
+            : emptyState("No assets yet", "Your digital assets will appear here.")
+        }
+      </div>
+
+      <div id="client-tab-invoices" class="tab-content-pane" hidden>
+        ${invoiceTable(data.recent_invoices, true)}
+      </div>
+
+      <div id="client-tab-quotes" class="tab-content-pane" hidden>
+        ${quoteTable(data.recent_quotes)}
+      </div>
+
+      <div id="client-tab-payments" class="tab-content-pane" hidden>
+        ${
+          data.recent_payments && data.recent_payments.length
+            ? `<div class="activity-list">${data.recent_payments
+                .map(
+                  (p) => `
+                <div class="activity">
+                  <span class="activity-mark">✓</span>
+                  <div>
+                    <strong>${escapeHtml(p.invoice_number)}</strong>
+                    <small>${dateFormat(p.payment_date)}${p.method ? ` · ${escapeHtml(p.method)}` : ""}${p.reference ? ` · ${escapeHtml(p.reference)}` : ""}</small>
+                  </div>
+                  <span class="activity-amount">${money(p.amount_paise)}</span>
+                </div>`
+                )
+                .join("")}</div>`
+            : emptyState("No payments yet", "Your recorded payments will appear here.")
+        }
+      </div>
+    </section>
+  `;
+
+  initClientDashboardCharts(data, segmentColors);
+}
+
+function initClientDashboardCharts(data, segmentColors) {
+  if (typeof window.Chart !== "undefined") {
+    if (window._revenueChartInstance) {
+      window._revenueChartInstance.destroy();
+      window._revenueChartInstance = null;
+    }
+    if (window._statusChartInstance) {
+      window._statusChartInstance.destroy();
+      window._statusChartInstance = null;
+    }
+
+    const assetCanvas = document.querySelector("#clientAssetSegmentChart");
+    const segments = data.assets_by_segment || [];
+    if (assetCanvas && segments.length) {
+      window._statusChartInstance = new window.Chart(assetCanvas.getContext("2d"), {
+        type: "doughnut",
+        data: {
+          labels: segments.map((s) => s.segment),
+          datasets: [
+            {
+              data: segments.map((s) => Math.round((s.total_value_paise || 0) / 100)),
+              backgroundColor: segments.map((_, i) => segmentColors[i % segmentColors.length]),
+              borderWidth: 3,
+              borderColor: "#ffffff",
+              hoverOffset: 8,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: "72%",
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#1e293b",
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) =>
+                  `${ctx.label}: ₹${Number(ctx.parsed || 0).toLocaleString("en-IN")}`,
+              },
+            },
+          },
+        },
+      });
+    }
+
+    const revenueCanvas = document.querySelector("#revenueFlowChart");
+    if (revenueCanvas) {
+      const labels = (data.monthly_trends || []).map((t) => t.label);
+      const billedValues = (data.monthly_trends || []).map((t) => Math.round((t.billed_paise || 0) / 100));
+      const paidValues = (data.monthly_trends || []).map((t) => Math.round((t.collected_paise || 0) / 100));
+      window._revenueChartInstance = new window.Chart(revenueCanvas.getContext("2d"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Billed",
+              data: billedValues,
+              backgroundColor: "rgba(99, 102, 241, 0.8)",
+              borderRadius: 6,
+              maxBarThickness: 32,
+            },
+            {
+              label: "Paid",
+              data: paidValues,
+              backgroundColor: "rgba(16, 185, 129, 0.8)",
+              borderRadius: 6,
+              maxBarThickness: 32,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: (val) => (val >= 1000 ? `₹${(val / 1000).toFixed(0)}k` : `₹${val}`),
+              },
+            },
+          },
+        },
+      });
+    }
+  }
+
+  document.querySelectorAll("[data-client-tab]").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      const tab = e.currentTarget.dataset.clientTab;
+      document.querySelectorAll("[data-client-tab]").forEach((b) => b.classList.remove("active"));
+      e.currentTarget.classList.add("active");
+      ["assets", "invoices", "quotes", "payments"].forEach((name) => {
+        const pane = document.querySelector(`#client-tab-${name}`);
+        if (pane) pane.hidden = name !== tab;
+      });
+      const link = document.querySelector("#client-view-all-link");
+      if (link) {
+        const labels = {
+          assets: ["View all assets →", "assets"],
+          invoices: ["View all invoices →", "invoices"],
+          quotes: ["View all quotes →", "quotes"],
+          payments: ["Payment history →", "payments"],
+        };
+        link.textContent = labels[tab][0];
+        link.dataset.goto = labels[tab][1];
       }
     });
   });

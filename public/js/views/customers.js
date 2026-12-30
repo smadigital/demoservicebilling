@@ -24,6 +24,7 @@ export function customerTable(rows) {
         <thead>
           <tr>
             <th>Name</th>
+            <th>Segment</th>
             <th>Email</th>
             <th>Phone</th>
             <th>GSTIN</th>
@@ -36,6 +37,7 @@ export function customerTable(rows) {
               (customer) => `
             <tr>
               <td><strong>${escapeHtml(customer.name)}</strong></td>
+              <td><span class="status sent">${escapeHtml(customer.segment || "Enterprise Tech")}</span></td>
               <td>${escapeHtml(customer.email || "—")}</td>
               <td>${escapeHtml(customer.phone || "—")}</td>
               <td>${escapeHtml(customer.gstin || "—")}</td>
@@ -81,7 +83,7 @@ export function renderCustomers() {
   document.querySelector("#customer-search")?.addEventListener("input", () => {
     const query = (document.querySelector("#customer-search")?.value || "").toLowerCase();
     const filtered = state.customers.filter((c) =>
-      `${c.name} ${c.email} ${c.phone} ${c.gstin}`.toLowerCase().includes(query)
+      `${c.name} ${c.segment || ""} ${c.email} ${c.phone} ${c.gstin}`.toLowerCase().includes(query)
     );
     const tableEl = document.querySelector("#customer-table");
     if (tableEl) tableEl.innerHTML = customerTable(filtered);
@@ -93,6 +95,7 @@ export function openCustomerForm(customer = null, onSaved = null) {
   const body = `
     <form id="customer-form" class="form-grid">
       ${field("Customer / business name", "name", customer?.name || "", "text", true)}
+      ${field("Industry segment", "segment", customer?.segment || "Enterprise Tech", "text", true)}
       ${field("Email", "email", customer?.email || "", "email")}
       ${field("Phone", "phone", customer?.phone || "")}
       ${field("GSTIN / Tax ID (optional)", "gstin", customer?.gstin || "")}

@@ -108,6 +108,7 @@ const invoiceSchemaReady = (async () => {
     CREATE TABLE IF NOT EXISTS customers (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      segment TEXT NOT NULL DEFAULT 'Enterprise Tech',
       email TEXT NOT NULL DEFAULT '',
       phone TEXT NOT NULL DEFAULT '',
       address TEXT NOT NULL DEFAULT '',
@@ -117,10 +118,24 @@ const invoiceSchemaReady = (async () => {
     CREATE TABLE IF NOT EXISTS services (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       name TEXT NOT NULL,
+      segment TEXT NOT NULL DEFAULT 'Web & App Development',
       description TEXT NOT NULL DEFAULT '',
       price_paise INTEGER NOT NULL DEFAULT 0,
       tax_rate REAL NOT NULL DEFAULT 0,
       active INTEGER NOT NULL DEFAULT 1
+    );
+    CREATE TABLE IF NOT EXISTS assets (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      customer_id INTEGER NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      segment TEXT NOT NULL DEFAULT 'Web Application',
+      asset_value_paise INTEGER NOT NULL DEFAULT 0,
+      annual_maintenance_paise INTEGER NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active',
+      acquired_date TEXT NOT NULL DEFAULT '',
+      renewal_date TEXT NOT NULL DEFAULT '',
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
     );
     CREATE TABLE IF NOT EXISTS quotes (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -189,7 +204,8 @@ const invoiceSchemaReady = (async () => {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT NOT NULL UNIQUE,
       display_name TEXT NOT NULL,
-      role TEXT NOT NULL CHECK (role IN ('admin', 'sales')),
+      role TEXT NOT NULL CHECK (role IN ('admin', 'sales', 'client')),
+      customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
       password_salt TEXT NOT NULL,
       password_hash TEXT NOT NULL,
       created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -242,6 +258,38 @@ const invoiceSchemaReady = (async () => {
   }
   if (!existingColumns.has("discount_paise")) {
     await run("ALTER TABLE invoices ADD COLUMN discount_paise INTEGER NOT NULL DEFAULT 0");
+  }
+
+  const customerCols = await all("PRAGMA table_info(customers)");
+  if (!new Set(customerCols.map((c) => c.name)).has("segment")) {
+    await run("ALTER TABLE customers ADD COLUMN segment TEXT NOT NULL DEFAULT 'Enterprise Tech'");
+  }
+  const serviceCols = await all("PRAGMA table_info(services)");
+  if (!new Set(serviceCols.map((c) => c.name)).has("segment")) {
+    await run("ALTER TABLE services ADD COLUMN segment TEXT NOT NULL DEFAULT 'Web & App Development'");
+  }
+  const userCols = await all("PRAGMA table_info(users)");
+  if (!new Set(userCols.map((c) => c.name)).has("customer_id")) {
+    await run("PRAGMA foreign_keys = OFF");
+    await run(`
+      CREATE TABLE users_new (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        username TEXT NOT NULL UNIQUE,
+        display_name TEXT NOT NULL,
+        role TEXT NOT NULL CHECK (role IN ('admin', 'sales', 'client')),
+        customer_id INTEGER REFERENCES customers(id) ON DELETE SET NULL,
+        password_salt TEXT NOT NULL,
+        password_hash TEXT NOT NULL,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )
+    `);
+    await run(`
+      INSERT INTO users_new (id, username, display_name, role, password_salt, password_hash, created_at)
+      SELECT id, username, display_name, role, password_salt, password_hash, created_at FROM users
+    `);
+    await run("DROP TABLE users");
+    await run("ALTER TABLE users_new RENAME TO users");
+    await run("PRAGMA foreign_keys = ON");
   }
 
   saveDatabase();
@@ -342,6 +390,7 @@ function publicUser(user) {
     username: user.username,
     display_name: user.display_name,
     role: user.role,
+    customer_id: user.customer_id || null,
     created_at: user.created_at,
   };
 }
@@ -366,19 +415,40 @@ const salesPermissionKeys = [
 
 async function permissionsForUser(user) {
   if (user.role === "admin") {
-    return Object.fromEntries(salesPermissionKeys.map((key) => [key, true]));
+    return {
+      ...Object.fromEntries(salesPermissionKeys.map((key) => [key, true])),
+      assets_view: true,
+      assets_manage: true,
+    };
+  }
+  if (user.role === "client") {
+    return {
+      customers_view: false,
+      customers_manage: false,
+      services_view: false,
+      services_manage: false,
+      quotes: true,
+      invoices: true,
+      invoices_send: true,
+      payments: true,
+      assets_view: true,
+      assets_manage: false,
+    };
   }
   const [defaults, overrides] = await Promise.all([
     all("SELECT permission_key, enabled FROM sales_permissions"),
     all("SELECT permission_key, enabled FROM user_permissions WHERE user_id = ?", [user.id]),
   ]);
-  return Object.fromEntries(
+  const perms = Object.fromEntries(
     salesPermissionKeys.map((key) => {
       const override = overrides.find((row) => row.permission_key === key);
       const fallback = defaults.find((row) => row.permission_key === key);
       return [key, (override?.enabled ?? fallback?.enabled ?? 0) === 1];
     })
   );
+  perms.assets_view = true;
+  perms.assets_manage = perms.customers_manage;
+  return perms;
 }
 
 function requirePermission(permissionKey) {
@@ -465,7 +535,7 @@ app.get("/api/auth/status", async (req, res, next) => {
     if (token) {
       const tokenHash = createHash("sha256").update(token).digest("hex");
       const user = await get(
-        `SELECT u.id, u.username, u.display_name, u.role
+        `SELECT u.id, u.username, u.display_name, u.role, u.customer_id
          FROM sessions s JOIN users u ON u.id = s.user_id
          WHERE s.token_hash = ?`,
         [tokenHash]
@@ -512,7 +582,7 @@ app.post("/api/auth/setup", async (req, res, next) => {
       );
       return admin.lastID;
     });
-    const user = await get("SELECT id, username, display_name, role FROM users WHERE id = ?", [
+    const user = await get("SELECT id, username, display_name, role, customer_id FROM users WHERE id = ?", [
       adminId,
     ]);
     await createSession(adminId, res);
@@ -568,7 +638,7 @@ app.get("/api/auth/users", async (req, res, next) => {
   try {
     res.json(
       await all(
-        "SELECT username, display_name, role FROM users ORDER BY role, display_name COLLATE NOCASE"
+        "SELECT username, display_name, role, customer_id FROM users ORDER BY CASE role WHEN 'admin' THEN 1 WHEN 'sales' THEN 2 ELSE 3 END, display_name COLLATE NOCASE"
       )
     );
   } catch (error) {
@@ -584,7 +654,7 @@ app.use("/api", (req, res, next) => {
   if (!token) return res.status(401).json({ error: "Sign in to continue." });
   const tokenHash = createHash("sha256").update(token).digest("hex");
   get(
-    `SELECT u.id, u.username, u.display_name, u.role
+    `SELECT u.id, u.username, u.display_name, u.role, u.customer_id
      FROM sessions s JOIN users u ON u.id = s.user_id
      WHERE s.token_hash = ?`,
     [tokenHash]
@@ -801,17 +871,60 @@ app.delete("/api/users/:id", requireAdmin, async (req, res, next) => {
 app.get("/api/dashboard", async (req, res, next) => {
   try {
     const access = await permissionsForUser(req.user);
-    const [invoices, quotes, recentPayments, allPayments] = await Promise.all([
-      access.invoices ? all(`${invoiceListSql} ORDER BY i.id DESC`) : [],
-      access.quotes ? all(`${quoteListSql} ORDER BY q.id DESC`) : [],
-      access.payments
-        ? all(
-            `SELECT p.*, i.invoice_number, c.name AS customer_name
-             FROM payments p JOIN invoices i ON i.id = p.invoice_id
-             JOIN customers c ON c.id = i.customer_id ORDER BY p.payment_date DESC, p.id DESC LIMIT 5`
-          )
+    const isClient = req.user.role === "client";
+    const clientCustomerId = isClient ? Number(req.user.customer_id || 0) : null;
+
+    const [invoices, quotes, recentPayments, allPayments, assets, customerInfo] = await Promise.all([
+      access.invoices
+        ? isClient
+          ? all(`${invoiceListSql} WHERE i.customer_id = ? ORDER BY i.id DESC`, [clientCustomerId])
+          : all(`${invoiceListSql} ORDER BY i.id DESC`)
         : [],
-      access.payments ? all(`SELECT * FROM payments ORDER BY payment_date ASC`) : [],
+      access.quotes
+        ? isClient
+          ? all(`${quoteListSql} WHERE q.customer_id = ? ORDER BY q.id DESC`, [clientCustomerId])
+          : all(`${quoteListSql} ORDER BY q.id DESC`)
+        : [],
+      access.payments
+        ? isClient
+          ? all(
+              `SELECT p.*, i.invoice_number, c.name AS customer_name
+               FROM payments p JOIN invoices i ON i.id = p.invoice_id
+               JOIN customers c ON c.id = i.customer_id
+               WHERE i.customer_id = ?
+               ORDER BY p.payment_date DESC, p.id DESC LIMIT 5`,
+              [clientCustomerId]
+            )
+          : all(
+              `SELECT p.*, i.invoice_number, c.name AS customer_name
+               FROM payments p JOIN invoices i ON i.id = p.invoice_id
+               JOIN customers c ON c.id = i.customer_id ORDER BY p.payment_date DESC, p.id DESC LIMIT 5`
+            )
+        : [],
+      access.payments
+        ? isClient
+          ? all(
+              `SELECT p.* FROM payments p JOIN invoices i ON i.id = p.invoice_id
+               WHERE i.customer_id = ? ORDER BY p.payment_date ASC`,
+              [clientCustomerId]
+            )
+          : all(`SELECT * FROM payments ORDER BY payment_date ASC`)
+        : [],
+      isClient
+        ? all(
+            `SELECT a.*, c.name AS customer_name FROM assets a
+             JOIN customers c ON c.id = a.customer_id
+             WHERE a.customer_id = ? ORDER BY a.asset_value_paise DESC, a.id DESC`,
+            [clientCustomerId]
+          )
+        : all(
+            `SELECT a.*, c.name AS customer_name FROM assets a
+             JOIN customers c ON c.id = a.customer_id
+             ORDER BY a.asset_value_paise DESC, a.id DESC`
+          ),
+      isClient && clientCustomerId
+        ? get("SELECT * FROM customers WHERE id = ?", [clientCustomerId])
+        : null,
     ]);
     const pending = invoices.filter((invoice) => invoice.paid_paise < invoice.total_paise);
     const todayDate = today();
@@ -824,6 +937,22 @@ app.get("/api/dashboard", async (req, res, next) => {
     const totalBilledPaise = invoices.reduce((sum, inv) => sum + inv.total_paise, 0);
     const totalCollectedPaise = allPayments.reduce((sum, p) => sum + p.amount_paise, 0);
     const totalOutstandingPaise = pending.reduce((sum, inv) => sum + (inv.total_paise - inv.paid_paise), 0);
+
+    const totalAssetsValuePaise = assets.reduce((sum, a) => sum + (a.asset_value_paise || 0), 0);
+    const totalAnnualMaintenancePaise = assets.reduce((sum, a) => sum + (a.annual_maintenance_paise || 0), 0);
+    const activeAssetsCount = assets.filter((a) => a.status === "active").length;
+    const segmentMap = new Map();
+    for (const a of assets) {
+      const seg = a.segment || "General";
+      const cur = segmentMap.get(seg) || { segment: seg, count: 0, total_value_paise: 0, maintenance_paise: 0 };
+      cur.count += 1;
+      cur.total_value_paise += a.asset_value_paise || 0;
+      cur.maintenance_paise += a.annual_maintenance_paise || 0;
+      segmentMap.set(seg, cur);
+    }
+    const assetsBySegment = Array.from(segmentMap.values()).sort(
+      (a, b) => b.total_value_paise - a.total_value_paise
+    );
 
     // Generate last 6 months trend
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -853,12 +982,20 @@ app.get("/api/dashboard", async (req, res, next) => {
     }
 
     res.json({
+      is_client: isClient,
+      customer: customerInfo,
       invoice_count: invoices.length,
       quote_count: quotes.length,
       outstanding_paise: totalOutstandingPaise,
       total_billed_paise: totalBilledPaise,
       total_collected_paise: totalCollectedPaise,
       overdue_count: overdueInvoices.length,
+      total_assets_value_paise: totalAssetsValuePaise,
+      total_annual_maintenance_paise: totalAnnualMaintenancePaise,
+      total_assets_count: assets.length,
+      active_assets_count: activeAssetsCount,
+      assets_by_segment: assetsBySegment,
+      assets: assets.slice(0, 6),
       status_breakdown: {
         paid: {
           count: paidInvoices.length,
@@ -882,6 +1019,7 @@ app.get("/api/dashboard", async (req, res, next) => {
       },
       monthly_trends: monthlyTrends,
       recent_invoices: invoices.slice(0, 5),
+      recent_quotes: quotes.slice(0, 5),
       recent_payments: recentPayments,
     });
   } catch (error) {
@@ -889,7 +1027,7 @@ app.get("/api/dashboard", async (req, res, next) => {
   }
 });
 
-async function paymentHistoryRows(query) {
+async function paymentHistoryRows(query, clientCustomerId = null) {
   const conditions = [];
   const parameters = [];
   const month = cleanText(query.month, 7);
@@ -897,6 +1035,10 @@ async function paymentHistoryRows(query) {
   const dateTo = cleanText(query.to, 10);
   const invoiceNumber = cleanText(query.invoice, 100);
 
+  if (clientCustomerId) {
+    conditions.push("i.customer_id = ?");
+    parameters.push(clientCustomerId);
+  }
   if (month && !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) {
     throw badRequest("Month must use the YYYY-MM format.");
   }
@@ -938,21 +1080,29 @@ async function paymentHistoryRows(query) {
   );
 }
 
-app.get("/api/payments", requireAdmin, async (req, res, next) => {
+app.get("/api/payments", async (req, res, next) => {
   try {
-    res.json(await paymentHistoryRows(req.query));
+    if (!["admin", "client"].includes(req.user.role)) {
+      return res.status(403).json({ error: "Admin or client access is required." });
+    }
+    const clientCustomerId = req.user.role === "client" ? Number(req.user.customer_id || 0) : null;
+    res.json(await paymentHistoryRows(req.query, clientCustomerId));
   } catch (error) {
     next(error);
   }
 });
 
-app.get("/api/payments/export", requireAdmin, async (req, res, next) => {
+app.get("/api/payments/export", async (req, res, next) => {
   try {
+    if (!["admin", "client"].includes(req.user.role)) {
+      return res.status(403).json({ error: "Admin or client access is required." });
+    }
     const format = cleanText(req.query.format, 10);
     if (!["excel", "pdf"].includes(format)) {
       throw badRequest("Export format must be excel or pdf.");
     }
-    const payments = await paymentHistoryRows(req.query);
+    const clientCustomerId = req.user.role === "client" ? Number(req.user.customer_id || 0) : null;
+    const payments = await paymentHistoryRows(req.query, clientCustomerId);
     const filename = "payment-history";
     if (format === "excel") {
       const csvCell = (value) => {
@@ -1055,10 +1205,12 @@ app.post("/api/customers", requirePermission("customers_manage"), async (req, re
   try {
     const name = cleanText(req.body.name, 160);
     if (!name) throw badRequest("Customer name is required.");
+    const segment = cleanText(req.body.segment, 80) || "Enterprise Tech";
     const result = await run(
-      "INSERT INTO customers (name, email, phone, address, gstin) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO customers (name, segment, email, phone, address, gstin) VALUES (?, ?, ?, ?, ?, ?)",
       [
         name,
+        segment,
         cleanText(req.body.email, 160),
         cleanText(req.body.phone, 60),
         cleanText(req.body.address, 1000),
@@ -1075,10 +1227,12 @@ app.put("/api/customers/:id", requirePermission("customers_manage"), async (req,
     const id = positiveId(req.params.id);
     const name = cleanText(req.body.name, 160);
     if (!name) throw badRequest("Customer name is required.");
+    const segment = cleanText(req.body.segment, 80) || "Enterprise Tech";
     const result = await run(
-      "UPDATE customers SET name = ?, email = ?, phone = ?, address = ?, gstin = ? WHERE id = ?",
+      "UPDATE customers SET name = ?, segment = ?, email = ?, phone = ?, address = ?, gstin = ? WHERE id = ?",
       [
         name,
+        segment,
         cleanText(req.body.email, 160),
         cleanText(req.body.phone, 60),
         cleanText(req.body.address, 1000),
@@ -1103,6 +1257,7 @@ app.get("/api/services", requirePermission("services_view"), async (req, res, ne
 app.post("/api/services", requirePermission("services_manage"), async (req, res, next) => {
   try {
     const name = cleanText(req.body.name, 160);
+    const segment = cleanText(req.body.segment, 80) || "Web & App Development";
     const description = cleanText(req.body.description, 500);
     const price = toPaise(req.body.price, "Price");
     const taxRate = Number(req.body.tax_rate ?? 0);
@@ -1111,8 +1266,8 @@ app.post("/api/services", requirePermission("services_manage"), async (req, res,
       throw badRequest("Tax rate must be between 0 and 100.");
     }
     const result = await run(
-      "INSERT INTO services (name, description, price_paise, tax_rate) VALUES (?, ?, ?, ?)",
-      [name, description, price, taxRate]
+      "INSERT INTO services (name, segment, description, price_paise, tax_rate) VALUES (?, ?, ?, ?, ?)",
+      [name, segment, description, price, taxRate]
     );
     res.status(201).json(await get("SELECT * FROM services WHERE id = ?", [result.lastID]));
   } catch (error) {
@@ -1123,6 +1278,7 @@ app.put("/api/services/:id", requirePermission("services_manage"), async (req, r
   try {
     const id = positiveId(req.params.id);
     const name = cleanText(req.body.name, 160);
+    const segment = cleanText(req.body.segment, 80) || "Web & App Development";
     const description = cleanText(req.body.description, 500);
     const price = toPaise(req.body.price, "Price");
     const taxRate = Number(req.body.tax_rate ?? 0);
@@ -1131,8 +1287,8 @@ app.put("/api/services/:id", requirePermission("services_manage"), async (req, r
       throw badRequest("Tax rate must be between 0 and 100.");
     }
     const result = await run(
-      "UPDATE services SET name = ?, description = ?, price_paise = ?, tax_rate = ? WHERE id = ?",
-      [name, description, price, taxRate, id]
+      "UPDATE services SET name = ?, segment = ?, description = ?, price_paise = ?, tax_rate = ? WHERE id = ?",
+      [name, segment, description, price, taxRate, id]
     );
     if (!result.changes) throw notFound("Service not found.");
     res.json(await get("SELECT * FROM services WHERE id = ?", [id]));
@@ -1141,8 +1297,130 @@ app.put("/api/services/:id", requirePermission("services_manage"), async (req, r
   }
 });
 
+app.get("/api/assets", async (req, res, next) => {
+  try {
+    const isClient = req.user.role === "client";
+    const conditions = [];
+    const params = [];
+    if (isClient) {
+      conditions.push("a.customer_id = ?");
+      params.push(Number(req.user.customer_id || 0));
+    } else if (req.query.customer_id) {
+      conditions.push("a.customer_id = ?");
+      params.push(positiveId(req.query.customer_id, "Customer"));
+    }
+    if (req.query.segment) {
+      conditions.push("a.segment = ?");
+      params.push(cleanText(req.query.segment, 80));
+    }
+    const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
+    const rows = await all(
+      `SELECT a.*, c.name AS customer_name, c.segment AS customer_segment
+       FROM assets a
+       JOIN customers c ON c.id = a.customer_id
+       ${where}
+       ORDER BY a.asset_value_paise DESC, a.id DESC`,
+      params
+    );
+    res.json(rows);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post("/api/assets", requirePermission("customers_manage"), async (req, res, next) => {
+  try {
+    if (req.user.role === "client") {
+      return res.status(403).json({ error: "Clients cannot create assets." });
+    }
+    const customerId = positiveId(req.body.customer_id, "Customer");
+    await requireCustomer(customerId);
+    const name = cleanText(req.body.name, 160);
+    if (!name) throw badRequest("Asset name is required.");
+    const segment = cleanText(req.body.segment, 80) || "Web Application";
+    const assetValue = toPaise(req.body.asset_value ?? 0, "Asset value");
+    const annualMaintenance = toPaise(req.body.annual_maintenance ?? 0, "Annual maintenance");
+    const status = ["active", "maintenance", "archived"].includes(req.body.status)
+      ? req.body.status
+      : "active";
+    const acquiredDate = req.body.acquired_date ? dateValue(req.body.acquired_date, "Acquired date") : today();
+    const renewalDate = req.body.renewal_date ? dateValue(req.body.renewal_date, "Renewal date") : "";
+    const notes = cleanText(req.body.notes, 1000);
+    const result = await run(
+      `INSERT INTO assets (customer_id, name, segment, asset_value_paise, annual_maintenance_paise, status, acquired_date, renewal_date, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [customerId, name, segment, assetValue, annualMaintenance, status, acquiredDate, renewalDate, notes]
+    );
+    res.status(201).json(
+      await get(
+        `SELECT a.*, c.name AS customer_name, c.segment AS customer_segment
+         FROM assets a JOIN customers c ON c.id = a.customer_id WHERE a.id = ?`,
+        [result.lastID]
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.put("/api/assets/:id", requirePermission("customers_manage"), async (req, res, next) => {
+  try {
+    if (req.user.role === "client") {
+      return res.status(403).json({ error: "Clients cannot modify assets." });
+    }
+    const id = positiveId(req.params.id);
+    const customerId = positiveId(req.body.customer_id, "Customer");
+    await requireCustomer(customerId);
+    const name = cleanText(req.body.name, 160);
+    if (!name) throw badRequest("Asset name is required.");
+    const segment = cleanText(req.body.segment, 80) || "Web Application";
+    const assetValue = toPaise(req.body.asset_value ?? 0, "Asset value");
+    const annualMaintenance = toPaise(req.body.annual_maintenance ?? 0, "Annual maintenance");
+    const status = ["active", "maintenance", "archived"].includes(req.body.status)
+      ? req.body.status
+      : "active";
+    const acquiredDate = req.body.acquired_date ? dateValue(req.body.acquired_date, "Acquired date") : "";
+    const renewalDate = req.body.renewal_date ? dateValue(req.body.renewal_date, "Renewal date") : "";
+    const notes = cleanText(req.body.notes, 1000);
+    const result = await run(
+      `UPDATE assets SET customer_id = ?, name = ?, segment = ?, asset_value_paise = ?,
+       annual_maintenance_paise = ?, status = ?, acquired_date = ?, renewal_date = ?, notes = ?
+       WHERE id = ?`,
+      [customerId, name, segment, assetValue, annualMaintenance, status, acquiredDate, renewalDate, notes, id]
+    );
+    if (!result.changes) throw notFound("Asset not found.");
+    res.json(
+      await get(
+        `SELECT a.*, c.name AS customer_name, c.segment AS customer_segment
+         FROM assets a JOIN customers c ON c.id = a.customer_id WHERE a.id = ?`,
+        [id]
+      )
+    );
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.delete("/api/assets/:id", requireAdmin, async (req, res, next) => {
+  try {
+    const id = positiveId(req.params.id);
+    const result = await run("DELETE FROM assets WHERE id = ?", [id]);
+    if (!result.changes) throw notFound("Asset not found.");
+    res.json({ ok: true });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get("/api/quotes", requirePermission("quotes"), async (req, res, next) => {
   try {
+    if (req.user.role === "client") {
+      return res.json(
+        await all(`${quoteListSql} WHERE q.customer_id = ? ORDER BY q.id DESC`, [
+          Number(req.user.customer_id || 0),
+        ])
+      );
+    }
     res.json(await all(`${quoteListSql} ORDER BY q.id DESC`));
   } catch (error) {
     next(error);
@@ -1151,12 +1429,14 @@ app.get("/api/quotes", requirePermission("quotes"), async (req, res, next) => {
 app.get(
   "/api/quotes/:id",
   requirePermission("quotes"),
-  requirePermission("customers_view"),
   async (req, res, next) => {
     try {
       const id = positiveId(req.params.id, "Quote");
       const quote = await get(`${quoteListSql} WHERE q.id = ?`, [id]);
       if (!quote) throw notFound("Quote not found.");
+      if (req.user.role === "client" && quote.customer_id !== Number(req.user.customer_id || 0)) {
+        throw notFound("Quote not found.");
+      }
       const [customer, items] = await Promise.all([
         get("SELECT * FROM customers WHERE id = ?", [quote.customer_id]),
         all("SELECT * FROM quote_items WHERE quote_id = ? ORDER BY id", [id]),
@@ -1256,6 +1536,15 @@ app.patch("/api/quotes/:id/status", requirePermission("quotes"), async (req, res
     if (!["sent", "accepted", "declined"].includes(status)) {
       throw badRequest("Quote status is invalid.");
     }
+    if (req.user.role === "client") {
+      const existing = await get("SELECT customer_id FROM quotes WHERE id = ?", [id]);
+      if (!existing || existing.customer_id !== Number(req.user.customer_id || 0)) {
+        throw notFound("Quote not found.");
+      }
+      if (!["accepted", "declined"].includes(status)) {
+        throw badRequest("Clients can only accept or decline quotes.");
+      }
+    }
     const result = await run("UPDATE quotes SET status = ? WHERE id = ?", [status, id]);
     if (!result.changes) throw notFound("Quote not found.");
     res.json(await get(`${quoteListSql} WHERE q.id = ?`, [id]));
@@ -1290,6 +1579,9 @@ app.get("/api/quotes/:id/pdf", requirePermission("quotes"), async (req, res, nex
     const id = positiveId(req.params.id, "Quote");
     const quote = await get(`${quoteListSql} WHERE q.id = ?`, [id]);
     if (!quote) throw notFound("Quote not found.");
+    if (req.user.role === "client" && quote.customer_id !== Number(req.user.customer_id || 0)) {
+      throw notFound("Quote not found.");
+    }
 
     const [customer, items, settingRows] = await Promise.all([
       get("SELECT * FROM customers WHERE id = ?", [quote.customer_id]),
@@ -1477,6 +1769,13 @@ app.get("/api/quotes/:id/pdf", requirePermission("quotes"), async (req, res, nex
 
 app.get("/api/invoices", requirePermission("invoices"), async (req, res, next) => {
   try {
+    if (req.user.role === "client") {
+      return res.json(
+        await all(`${invoiceListSql} WHERE i.customer_id = ? ORDER BY i.id DESC`, [
+          Number(req.user.customer_id || 0),
+        ])
+      );
+    }
     res.json(await all(`${invoiceListSql} ORDER BY i.id DESC`));
   } catch (error) {
     next(error);
@@ -1563,6 +1862,9 @@ app.get("/api/invoices/:id", requirePermission("invoices"), async (req, res, nex
       [id]
     );
     if (!invoice) throw notFound("Invoice not found.");
+    if (req.user.role === "client" && invoice.customer_id !== Number(req.user.customer_id || 0)) {
+      throw notFound("Invoice not found.");
+    }
     const [customer, items, payments] = await Promise.all([
       get("SELECT * FROM customers WHERE id = ?", [invoice.customer_id]),
       all("SELECT * FROM invoice_items WHERE invoice_id = ? ORDER BY id", [id]),
@@ -1578,6 +1880,9 @@ app.get("/api/invoices/:id/pdf", requirePermission("invoices_send"), async (req,
     const id = positiveId(req.params.id, "Invoice");
     const invoice = await get(`${invoiceListSql} WHERE i.id = ?`, [id]);
     if (!invoice) throw notFound("Invoice not found.");
+    if (req.user.role === "client" && invoice.customer_id !== Number(req.user.customer_id || 0)) {
+      throw notFound("Invoice not found.");
+    }
 
     const [customer, items, payments, settingRows] = await Promise.all([
       get("SELECT * FROM customers WHERE id = ?", [invoice.customer_id]),
@@ -1807,6 +2112,9 @@ app.get("/api/invoices/:id/pdf", requirePermission("invoices_send"), async (req,
 });
 app.post("/api/invoices/:id/payments", requirePermission("payments"), async (req, res, next) => {
   try {
+    if (req.user.role === "client") {
+      return res.status(403).json({ error: "Clients cannot record payments directly." });
+    }
     const id = positiveId(req.params.id, "Invoice");
     const amountPaise = toPaise(req.body.amount, "Payment amount");
     if (amountPaise < 1) throw badRequest("Payment amount must be greater than zero.");
@@ -1883,6 +2191,10 @@ app.post("/api/demo/reset", requireAdmin, async (req, res, next) => {
   try {
     const { seedDatabase } = require("./seed-demo");
     await seedDatabase(databasePath);
+    const SQL = await initSqlJs();
+    if (db) db.close();
+    db = new SQL.Database(fs.readFileSync(databasePath));
+    db.run("PRAGMA foreign_keys = ON");
     res.json({ ok: true, message: "Demo data has been reset successfully." });
   } catch (error) {
     next(error);

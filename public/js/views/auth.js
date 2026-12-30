@@ -139,6 +139,14 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
         </div>
         <button class="button primary" type="submit">Sign In to Workspace</button>
       </form>
+      <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line, #e5e7eb);">
+        <p class="muted-note" style="margin: 0 0 8px;">Quick 1-Click Demo Login:</p>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="button" data-demo-user="admin" data-demo-pass="admin123" style="font-size: 12px; padding: 6px 10px;">Admin</button>
+          <button type="button" class="button" data-demo-user="sales" data-demo-pass="sales123" style="font-size: 12px; padding: 6px 10px;">Sales</button>
+          <button type="button" class="button primary" data-demo-user="client" data-demo-pass="client123" style="font-size: 12px; padding: 6px 10px;">Client Portal</button>
+        </div>
+      </div>
     </section>
   `;
 
@@ -147,16 +155,17 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
 
   api("/api/auth/users")
     .then((users) => {
+      const roleLabel = (role) =>
+        role === "admin" ? " (Admin)" : role === "client" ? " (Client)" : " (Sales)";
       usernameSelect.innerHTML = `<option value="">Select a user</option>${users
         .map(
           (user) =>
             `<option value="${escapeHtml(user.username)}">${escapeHtml(user.display_name)} · ${escapeHtml(
               user.username
-            )}${user.role === "admin" ? " (Admin)" : ""}</option>`
+            )}${roleLabel(user.role)}</option>`
         )
         .join("")}`;
       usernameSelect.disabled = users.length === 0;
-
     })
     .catch((error) => {
       const errorMessage = document.querySelector("#login-users-error");
@@ -167,6 +176,27 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
       usernameSelect.innerHTML = '<option value="">Accounts unavailable</option>';
       usernameSelect.disabled = true;
     });
+
+  authScreen.querySelectorAll("[data-demo-user]").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (usernameSelect) usernameSelect.value = btn.dataset.demoUser;
+      if (passwordInput) passwordInput.value = btn.dataset.demoPass;
+      try {
+        const result = await api("/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            username: btn.dataset.demoUser,
+            password: btn.dataset.demoPass,
+          }),
+        });
+        if (typeof onLoginSuccess === "function") {
+          onLoginSuccess(result.user);
+        }
+      } catch (error) {
+        showAuthScreen(false, error.message, onLoginSuccess);
+      }
+    });
+  });
 
   document.querySelector("#login-form")?.addEventListener("submit", async (event) => {
     event.preventDefault();

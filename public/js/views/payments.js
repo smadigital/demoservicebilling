@@ -55,8 +55,8 @@ export function paymentHistoryTable(payments) {
 }
 
 export async function renderPaymentHistory(filters = {}) {
-  if (state.authenticatedUser?.role !== "admin") {
-    throw new Error("Payment history is available to Administrator accounts only.");
+  if (!["admin", "client"].includes(state.authenticatedUser?.role)) {
+    throw new Error("Payment history is available to Administrator and Client accounts.");
   }
 
   setPageTitle("Payment history");
