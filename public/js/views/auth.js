@@ -142,8 +142,8 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
       <div style="margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line, #e5e7eb);">
         <p class="muted-note" style="margin: 0 0 8px;">Quick 1-Click Demo Login:</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="button" data-demo-user="admin" data-demo-pass="admin123" style="font-size: 12px; padding: 6px 10px;">Admin</button>
-          <button type="button" class="button" data-demo-user="sales" data-demo-pass="sales123" style="font-size: 12px; padding: 6px 10px;">Sales</button>
+          <button type="button" class="button" data-demo-user="admin" data-demo-pass="admin@123" style="font-size: 12px; padding: 6px 10px;">Admin</button>
+          <button type="button" class="button" data-demo-user="sales" data-demo-pass="sales@123" style="font-size: 12px; padding: 6px 10px;">Sales</button>
           <button type="button" class="button primary" data-demo-user="client" data-demo-pass="client123" style="font-size: 12px; padding: 6px 10px;">Client Portal</button>
         </div>
       </div>

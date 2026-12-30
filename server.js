@@ -292,7 +292,22 @@ const invoiceSchemaReady = (async () => {
     await run("PRAGMA foreign_keys = ON");
   }
 
-  saveDatabase();
+  const [{ cnt: userCount }, { cnt: assetCount }, { cnt: clientUserCount }] = await Promise.all([
+    get("SELECT COUNT(*) AS cnt FROM users"),
+    get("SELECT COUNT(*) AS cnt FROM assets"),
+    get("SELECT COUNT(*) AS cnt FROM users WHERE role = 'client'"),
+  ]);
+
+  if (userCount === 0 || (assetCount === 0 && clientUserCount === 0)) {
+    const { seedDatabase } = require("./seed-demo");
+    await seedDatabase(databasePath);
+    if (db) db.close();
+    db = new SQL.Database(fs.readFileSync(databasePath));
+    db.run("PRAGMA foreign_keys = ON");
+    console.log("Auto-seeded demo database on startup.");
+  } else {
+    saveDatabase();
+  }
 })();
 
 app.use(express.json({ limit: "1mb" }));

@@ -48,8 +48,9 @@ The system comes pre-loaded with sample demo data. You can sign in using either 
 
 | Role | Username | Password | Access Level |
 | :--- | :--- | :--- | :--- |
-| **Administrator** | `admin` | `admin123` | Full access (Dashboard, Invoices, Quotes, Customers, Services, Payment History, Business Settings, User Management) |
-| **Sales / Staff** | `sales` | `sales123` | Operational access (Dashboard, Invoices, Quotes, Customers, Services, Payment Recording) |
+| **Administrator** | `admin` | `admin@123` | Full access (Dashboard, Assets, Invoices, Quotes, Customers, Services, Payment History, Business Settings, User Management) |
+| **Sales / Staff** | `sales` | `sales@123` | Operational access (Dashboard, Assets, Invoices, Quotes, Customers, Services, Payment Recording) |
+| **Client Portal** | `client` | `client123` | Client-scoped portal (Total Assets Value, Asset Segments, Invoices, Quotes, Payment History) |
 
 > **Tip for Client Demos**: The sign-in screen includes quick **1-Click Demo Login** buttons for both Admin and Sales roles so you can switch personas effortlessly.
 

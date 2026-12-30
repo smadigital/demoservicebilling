@@ -259,10 +259,10 @@ async function seedDatabase(dbPath) {
   }
 
   // 3. Seed Users
-  // Admin: admin / admin123
-  // Sales: sales / sales123
-  const adminCreds = await makePasswordHash("admin123");
-  const salesCreds = await makePasswordHash("sales123");
+  // Admin: admin / admin@123
+  // Sales: sales / sales@123
+  const adminCreds = await makePasswordHash("admin@123");
+  const salesCreds = await makePasswordHash("sales@123");
 
   const adminResult = await run(
     "INSERT INTO users (username, display_name, role, password_salt, password_hash) VALUES (?, ?, ?, ?, ?)",
