@@ -1,8 +1,8 @@
 /**
  * Authentication & onboarding views
  */
-import { api } from "../api.js?v=5";
-import { escapeHtml } from "../utils.js?v=5";
+import { api } from "../api.js?v=6";
+import { escapeHtml } from "../utils.js?v=6";
 
 const authScreen = document.querySelector("#auth-screen");
 const appShell = document.querySelector(".app-shell");

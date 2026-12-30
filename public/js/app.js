@@ -2,12 +2,12 @@
  * Application Entry Point & Router
  * Modular Billing Application
  */
-import { api, setSessionExpiredHandler } from "./api.js?v=5";
-import { state, refreshCommon, resetState } from "./state.js?v=5";
-import { notify, pageError } from "./utils.js?v=5";
-import { closeModal, getDialog } from "./components/modal.js?v=5";
-import { showAuthScreen } from "./views/auth.js?v=5";
-import { renderDashboard } from "./views/dashboard.js?v=5";
+import { api, setSessionExpiredHandler } from "./api.js?v=6";
+import { state, refreshCommon, resetState } from "./state.js?v=6";
+import { notify, pageError } from "./utils.js?v=6";
+import { closeModal, getDialog } from "./components/modal.js?v=6";
+import { showAuthScreen } from "./views/auth.js?v=6";
+import { renderDashboard } from "./views/dashboard.js?v=6";
 import {
   renderInvoices,
   openInvoice,
@@ -15,17 +15,16 @@ import {
   openPaymentForm,
   shareInvoicePdf,
   deleteDocument,
-} from "./views/invoices.js?v=5";
-import { renderQuotes, openQuote } from "./views/quotes.js?v=5";
-import { renderCustomers, openCustomerForm } from "./views/customers.js?v=5";
-import { renderServices, openServiceForm } from "./views/services.js?v=5";
-import { renderAssets, openAssetForm, getAssetById } from "./views/assets.js?v=5";
-import { renderPaymentHistory, exportPaymentHistory } from "./views/payments.js?v=5";
+} from "./views/invoices.js?v=6";
+import { renderQuotes, openQuote } from "./views/quotes.js?v=6";
+import { renderCustomers, openCustomerForm } from "./views/customers.js?v=6";
+import { renderServices, openServiceForm } from "./views/services.js?v=6";
+import { renderPaymentHistory, exportPaymentHistory } from "./views/payments.js?v=6";
 import {
   renderSettings,
   openPasswordResetForm,
   openUserForm,
-} from "./views/settings.js?v=5";
+} from "./views/settings.js?v=6";
 
 const appShell = document.querySelector(".app-shell");
 const authScreen = document.querySelector("#auth-screen");
@@ -43,12 +42,7 @@ export function enterApplication(user) {
 
   if (profileName) profileName.textContent = user.display_name;
   if (profileRole) {
-    profileRole.textContent =
-      user.role === "admin"
-        ? "Administrator"
-        : user.role === "client"
-        ? "Client Portal"
-        : "Sales Staff";
+    profileRole.textContent = user.role === "admin" ? "Administrator" : "Sales Staff";
   }
   if (accountToggle) {
     accountToggle.textContent = user.display_name.charAt(0).toUpperCase();
@@ -62,9 +56,6 @@ export function enterApplication(user) {
   document.querySelectorAll(".admin-only").forEach((el) => {
     el.hidden = user.role !== "admin";
   });
-  document.querySelectorAll(".admin-or-client").forEach((el) => {
-    el.hidden = !["admin", "client"].includes(user.role);
-  });
 
   navigate("dashboard");
 }
@@ -74,28 +65,19 @@ export async function navigate(page) {
   try {
     await refreshCommon();
 
-    const role = state.authenticatedUser?.role;
-    if (role !== "admin") {
-      if (role === "client") {
-        if (!["dashboard", "assets", "invoices", "quotes", "payments"].includes(page)) {
-          page = "dashboard";
-          state.currentPage = page;
-        }
-      } else {
-        const requiredAccess = {
-          assets: "assets_view",
-          invoices: "invoices",
-          quotes: "quotes",
-          customers: "customers_view",
-          services: "services_view",
-          payments: null,
-          settings: null,
-        }[page];
+    if (state.authenticatedUser?.role !== "admin") {
+      const requiredAccess = {
+        invoices: "invoices",
+        quotes: "quotes",
+        customers: "customers_view",
+        services: "services_view",
+        payments: null,
+        settings: null,
+      }[page];
 
-        if (requiredAccess === null || (requiredAccess && !state.access[requiredAccess])) {
-          page = "dashboard";
-          state.currentPage = page;
-        }
+      if (requiredAccess === null || (requiredAccess && !state.access[requiredAccess])) {
+        page = "dashboard";
+        state.currentPage = page;
       }
     }
 
@@ -106,9 +88,6 @@ export async function navigate(page) {
     switch (page) {
       case "dashboard":
         await renderDashboard();
-        break;
-      case "assets":
-        await renderAssets();
         break;
       case "invoices":
         await renderInvoices();
@@ -192,9 +171,6 @@ content?.addEventListener("click", (event) => {
       renderServices();
     });
   }
-  if (button.dataset.action === "new-asset") {
-    openAssetForm(null, () => renderAssets());
-  }
   if (button.dataset.action === "new-user") {
     openUserForm(
       (id) => renderSettings(id, navigate),
@@ -225,10 +201,6 @@ content?.addEventListener("click", (event) => {
       renderServices();
     });
   }
-  if (button.dataset.editAsset) {
-    const asset = getAssetById(button.dataset.editAsset);
-    if (asset) openAssetForm(asset, () => renderAssets());
-  }
 
   // Navigation jumps
   if (button.dataset.goto) {
@@ -236,17 +208,6 @@ content?.addEventListener("click", (event) => {
   }
 
   // Deletion
-  if (button.dataset.deleteAsset) {
-    const assetId = Number(button.dataset.deleteAsset);
-    if (window.confirm(`Delete asset "${button.dataset.assetName}"?`)) {
-      api(`/api/assets/${assetId}`, { method: "DELETE", body: "{}" })
-        .then(() => {
-          notify("Asset deleted.");
-          return renderAssets();
-        })
-        .catch((err) => notify(err.message, true));
-    }
-  }
   if (button.dataset.deleteInvoice) {
     deleteDocument("invoice", button.dataset.deleteInvoice, button.dataset.documentNumber, () => {
       navigate(state.currentPage);

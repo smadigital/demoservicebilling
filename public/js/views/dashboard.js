@@ -2,8 +2,8 @@
  * Dashboard / Business Intelligence view
  * Interactive charts, revenue analytics & receivables tracking
  */
-import { api } from "../api.js?v=5";
-import { state } from "../state.js?v=5";
+import { api } from "../api.js?v=6";
+import { state } from "../state.js?v=6";
 import {
   escapeHtml,
   money,
@@ -12,9 +12,9 @@ import {
   heading,
   emptyState,
   setPageTitle,
-} from "../utils.js?v=5";
-import { invoiceTable } from "./invoices.js?v=5";
-import { quoteTable } from "./quotes.js?v=5";
+} from "../utils.js?v=6";
+import { invoiceTable } from "./invoices.js?v=6";
+import { quoteTable } from "./quotes.js?v=6";
 
 export async function renderDashboard() {
   setPageTitle("Dashboard");

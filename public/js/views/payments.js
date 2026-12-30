@@ -1,8 +1,8 @@
 /**
  * Payment history ledger and reporting view (Admin only)
  */
-import { api } from "../api.js?v=5";
-import { state } from "../state.js?v=5";
+import { api } from "../api.js?v=6";
+import { state } from "../state.js?v=6";
 import {
   escapeHtml,
   money,
@@ -11,7 +11,7 @@ import {
   emptyState,
   setPageTitle,
   notify,
-} from "../utils.js?v=5";
+} from "../utils.js?v=6";
 
 export function paymentHistoryTable(payments) {
   if (!payments || !payments.length) {

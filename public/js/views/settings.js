@@ -1,8 +1,8 @@
 /**
  * Business settings, RBAC team permissions, and demo controls
  */
-import { api } from "../api.js?v=5";
-import { state } from "../state.js?v=5";
+import { api } from "../api.js?v=6";
+import { state } from "../state.js?v=6";
 import {
   escapeHtml,
   dateFormat,
@@ -11,8 +11,8 @@ import {
   setPageTitle,
   notify,
   field,
-} from "../utils.js?v=5";
-import { openModal, closeModal } from "../components/modal.js?v=5";
+} from "../utils.js?v=6";
+import { openModal, closeModal } from "../components/modal.js?v=6";
 
 export async function renderSettings(selectedUserId = null, onNavigate = null) {
   setPageTitle("Business settings");
@@ -137,7 +137,7 @@ export async function renderSettings(selectedUserId = null, onNavigate = null) {
             <button class="button primary" id="btn-reset-demo" type="button" style="width:100%;margin-bottom:8px">
               ↺ Reset to Demo Data
             </button>
-            <small class="muted-note">Restores sample clients (Acme Global, Stellar Media, etc.), products, assets, quotes, and sample invoices (Paid, Partial, Overdue).</small>
+            <small class="muted-note">Restores sample clients (Acme Global, Stellar Media, etc.), products, quotes, and sample invoices (Paid, Partial, Overdue).</small>
           </div>
         </div>
 

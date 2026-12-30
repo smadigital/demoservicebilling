@@ -1,8 +1,8 @@
 /**
  * Services catalogue view
  */
-import { api } from "../api.js?v=5";
-import { state } from "../state.js?v=5";
+import { api } from "../api.js?v=6";
+import { state } from "../state.js?v=6";
 import {
   escapeHtml,
   money,
@@ -12,8 +12,8 @@ import {
   setPageTitle,
   notify,
   field,
-} from "../utils.js?v=5";
-import { openModal, closeModal } from "../components/modal.js?v=5";
+} from "../utils.js?v=6";
+import { openModal, closeModal } from "../components/modal.js?v=6";
 
 export function serviceTable(rows) {
   if (!rows || !rows.length) {
