@@ -120,7 +120,8 @@ export function openServiceForm(service = null, onSaved = null) {
     "Set the product name, base pricing, and default tax rate.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="service-form">${isEdit ? "Save changes" : "Add product"}</button>`
+     <button class="button primary" type="submit" form="service-form">${isEdit ? "Save changes" : "Add product"}</button>`,
+    { backLabel: "Back to Products", onBack: () => renderServices() }
   );
 
   document.querySelector("#service-form")?.addEventListener("submit", async (event) => {

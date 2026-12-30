@@ -146,6 +146,30 @@ document.addEventListener("click", (event) => {
 
 // Main Content Delegated Click Handlers
 content?.addEventListener("click", (event) => {
+  if (event.target.closest("[data-close]")) {
+    closeModal();
+    return;
+  }
+  if (event.target.closest("[data-print]")) {
+    window.print();
+    return;
+  }
+
+  const shareBtn = event.target.closest("[data-share-invoice]");
+  if (shareBtn) {
+    shareInvoicePdf(shareBtn);
+    return;
+  }
+
+  const recordPaymentBtn = event.target.closest("[data-record-payment]");
+  if (recordPaymentBtn) {
+    openPaymentForm(recordPaymentBtn.dataset.recordPayment, async (invId) => {
+      await refreshCommon();
+      openInvoice(invId, navigate);
+    });
+    return;
+  }
+
   const button = event.target.closest("button");
   if (!button) return;
 
@@ -172,7 +196,10 @@ content?.addEventListener("click", (event) => {
     openAssetForm(null, () => renderAssets());
   }
   if (button.dataset.action === "new-user") {
-    openUserForm((id) => renderSettings(id, navigate));
+    openUserForm(
+      (id) => renderSettings(id, navigate),
+      () => renderSettings(null, navigate)
+    );
   }
 
   // Record openers
@@ -180,7 +207,7 @@ content?.addEventListener("click", (event) => {
     openInvoice(button.dataset.invoice, navigate);
   }
   if (button.dataset.quote) {
-    openQuote(button.dataset.quote);
+    openQuote(button.dataset.quote, navigate);
   }
 
   // Edit record
@@ -254,10 +281,13 @@ content?.addEventListener("click", (event) => {
     renderSettings(Number(button.dataset.manageUser), navigate).catch((err) => pageError(err));
   }
   if (button.dataset.resetUser) {
-    openPasswordResetForm({
-      id: Number(button.dataset.resetUser),
-      display_name: button.dataset.userName,
-    });
+    openPasswordResetForm(
+      {
+        id: Number(button.dataset.resetUser),
+        display_name: button.dataset.userName,
+      },
+      () => renderSettings(Number(button.dataset.resetUser), navigate)
+    );
   }
   if (button.dataset.deleteUser) {
     const userId = Number(button.dataset.deleteUser);

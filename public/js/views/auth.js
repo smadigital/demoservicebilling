@@ -143,8 +143,7 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
         <p class="muted-note" style="margin: 0 0 8px;">Quick 1-Click Demo Login:</p>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
           <button type="button" class="button" data-demo-user="admin" data-demo-pass="admin@123" style="font-size: 12px; padding: 6px 10px;">Admin</button>
-          <button type="button" class="button" data-demo-user="sales" data-demo-pass="sales@123" style="font-size: 12px; padding: 6px 10px;">Sales</button>
-          <button type="button" class="button primary" data-demo-user="client" data-demo-pass="client123" style="font-size: 12px; padding: 6px 10px;">Client Portal</button>
+          <button type="button" class="button primary" data-demo-user="sales" data-demo-pass="sales@123" style="font-size: 12px; padding: 6px 10px;">Sales</button>
         </div>
       </div>
     </section>
@@ -155,17 +154,16 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
 
   api("/api/auth/users")
     .then((users) => {
-      const roleLabel = (role) =>
-        role === "admin" ? " (Admin)" : role === "client" ? " (Client)" : " (Sales)";
-      usernameSelect.innerHTML = `<option value="">Select a user</option>${users
+      const staffUsers = users.filter((u) => u.role === "admin" || u.role === "sales");
+      usernameSelect.innerHTML = `<option value="">Select a user</option>${staffUsers
         .map(
           (user) =>
             `<option value="${escapeHtml(user.username)}">${escapeHtml(user.display_name)} · ${escapeHtml(
               user.username
-            )}${roleLabel(user.role)}</option>`
+            )}${user.role === "admin" ? " (Admin)" : " (Sales)"}</option>`
         )
         .join("")}`;
-      usernameSelect.disabled = users.length === 0;
+      usernameSelect.disabled = staffUsers.length === 0;
     })
     .catch((error) => {
       const errorMessage = document.querySelector("#login-users-error");

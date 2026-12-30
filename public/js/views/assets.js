@@ -256,7 +256,8 @@ export function openAssetForm(asset = null, onSaved = null) {
     "Track deployed systems, valuations, and renewal dates.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="asset-form">${isEdit ? "Save changes" : "Add asset"}</button>`
+     <button class="button primary" type="submit" form="asset-form">${isEdit ? "Save changes" : "Add asset"}</button>`,
+    { backLabel: "Back to Assets", onBack: () => renderAssets() }
   );
 
   document.querySelector("#asset-form")?.addEventListener("submit", async (event) => {

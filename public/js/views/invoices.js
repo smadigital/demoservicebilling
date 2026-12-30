@@ -230,12 +230,18 @@ export async function openInvoice(id, onStateChanged = null) {
       `Invoice ${escapeHtml(invoice.invoice_number)}`,
       `${escapeHtml(invoice.customer.name)} · Balance due ${money(balance)}`,
       body,
-      `<button class="button" type="button" data-close>Close</button>
-       ${state.authenticatedUser?.role === "admin" ? `<button class="button danger" type="button" data-delete-invoice="${invoice.id}" data-document-number="${escapeHtml(invoice.invoice_number)}">Delete invoice</button>` : ""}
+      `${state.authenticatedUser?.role === "admin" ? `<button class="button danger" type="button" data-delete-invoice="${invoice.id}" data-document-number="${escapeHtml(invoice.invoice_number)}">Delete invoice</button>` : ""}
        <a class="button" href="/api/invoices/${invoice.id}/pdf" download="${invoice.invoice_number}.pdf">Download PDF</a>
        <button class="button" type="button" data-print>Print</button>
        ${shareButton}
-       ${paymentButton}`
+       ${paymentButton}`,
+      {
+        backLabel: state.currentPage === "dashboard" ? "Back to Dashboard" : "Back to Invoices",
+        onBack: () =>
+          typeof onNavigate === "function"
+            ? onNavigate(state.currentPage === "dashboard" ? "dashboard" : "invoices")
+            : renderInvoices(),
+      }
     );
   } catch (error) {
     notify(error.message, true);
@@ -340,7 +346,16 @@ export function openDocumentForm(type, onCreated = null) {
     subtitle,
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="document-form">${isQuote ? "Save quote" : "Create invoice"}</button>`
+     <button class="button primary" type="submit" form="document-form">${isQuote ? "Save quote" : "Create invoice"}</button>`,
+    {
+      backLabel: isQuote ? "Back to Quotes" : "Back to Invoices",
+      onBack: () =>
+        typeof onCreated === "function"
+          ? onCreated(state.currentPage)
+          : isQuote
+          ? renderQuotes()
+          : renderInvoices(),
+    }
   );
 
   const dialog = getDialog();
@@ -521,7 +536,11 @@ export function openPaymentForm(invoiceId, onPaymentSaved = null) {
     "Record full or partial payment against this invoice.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="payment-form">Save payment</button>`
+     <button class="button primary" type="submit" form="payment-form">Save payment</button>`,
+    {
+      backLabel: "Back to Invoice",
+      onBack: () => openInvoice(invoiceId),
+    }
   );
 
   document.querySelector("#payment-form")?.addEventListener("submit", async (event) => {

@@ -81,7 +81,7 @@ export async function renderSettings(selectedUserId = null, onNavigate = null) {
             ${field("Default payment terms", "payment_terms", state.settings.payment_terms)}
             ${field("Business address", "business_address", state.settings.business_address, "textarea", false, true)}
           </div>
-          <p class="muted-note">Tax rates are configured per service and can be adjusted per invoice line.</p>
+          <p class="muted-note">Tax rates are configured per product and can be adjusted per invoice line.</p>
           <button class="button primary" type="submit" style="margin-top:16px">Save settings</button>
         </form>
 
@@ -251,7 +251,7 @@ function accessToggle(name, title, description, disabled = false, permissions = 
   `;
 }
 
-export function openPasswordResetForm(user) {
+export function openPasswordResetForm(user, onBack = null) {
   const body = `
     <form id="password-reset-form" class="form-grid">
       <div class="field">
@@ -271,7 +271,11 @@ export function openPasswordResetForm(user) {
     "Active sessions for this user will be revoked.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="password-reset-form">Save new password</button>`
+     <button class="button primary" type="submit" form="password-reset-form">Save new password</button>`,
+    {
+      backLabel: "Back to Settings",
+      onBack: typeof onBack === "function" ? onBack : () => renderSettings(user.id),
+    }
   );
 
   document.querySelector("#password-reset-form")?.addEventListener("submit", async (event) => {
@@ -294,7 +298,7 @@ export function openPasswordResetForm(user) {
   });
 }
 
-export function openUserForm(onUserCreated = null) {
+export function openUserForm(onUserCreated = null, onBack = null) {
   const body = `
     <form id="user-form" class="form-grid">
       ${field("Full name", "display_name", "", "text", true)}
@@ -313,7 +317,11 @@ export function openUserForm(onUserCreated = null) {
     "Create a new staff login, then configure their role permissions.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="user-form">Create user</button>`
+     <button class="button primary" type="submit" form="user-form">Create user</button>`,
+    {
+      backLabel: "Back to Settings",
+      onBack: typeof onBack === "function" ? onBack : () => renderSettings(null),
+    }
   );
 
   document.querySelector("#user-form")?.addEventListener("submit", async (event) => {

@@ -108,7 +108,8 @@ export function openCustomerForm(customer = null, onSaved = null) {
     "Keep client billing information centralized and organized.",
     body,
     `<button class="button" type="button" data-close>Cancel</button>
-     <button class="button primary" type="submit" form="customer-form">${isEdit ? "Save changes" : "Add customer"}</button>`
+     <button class="button primary" type="submit" form="customer-form">${isEdit ? "Save changes" : "Add customer"}</button>`,
+    { backLabel: "Back to Customers", onBack: () => renderCustomers() }
   );
 
   document.querySelector("#customer-form")?.addEventListener("submit", async (event) => {

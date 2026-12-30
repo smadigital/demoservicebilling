@@ -496,7 +496,7 @@ function normalizeItems(items) {
     const quantity = Number(item.quantity);
     const unitPrice = toPaise(item.unit_price, "Unit price");
     const taxRate = Number(item.tax_rate);
-    const serviceId = item.service_id ? positiveId(item.service_id, "Service") : null;
+    const serviceId = item.service_id ? positiveId(item.service_id, "Product") : null;
     if (!description) throw badRequest("Each line item needs a description.");
     if (!Number.isFinite(quantity) || quantity <= 0 || quantity > 100000) {
       throw badRequest("Quantity must be greater than zero.");
@@ -1284,7 +1284,7 @@ app.post("/api/services", requirePermission("services_manage"), async (req, res,
     const description = cleanText(req.body.description, 500);
     const price = toPaise(req.body.price, "Price");
     const taxRate = Number(req.body.tax_rate ?? 0);
-    if (!name) throw badRequest("Service name is required.");
+    if (!name) throw badRequest("Product name is required.");
     if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) {
       throw badRequest("Tax rate must be between 0 and 100.");
     }
@@ -1305,7 +1305,7 @@ app.put("/api/services/:id", requirePermission("services_manage"), async (req, r
     const description = cleanText(req.body.description, 500);
     const price = toPaise(req.body.price, "Price");
     const taxRate = Number(req.body.tax_rate ?? 0);
-    if (!name) throw badRequest("Service name is required.");
+    if (!name) throw badRequest("Product name is required.");
     if (!Number.isFinite(taxRate) || taxRate < 0 || taxRate > 100) {
       throw badRequest("Tax rate must be between 0 and 100.");
     }
@@ -1313,7 +1313,7 @@ app.put("/api/services/:id", requirePermission("services_manage"), async (req, r
       "UPDATE services SET name = ?, segment = ?, description = ?, price_paise = ?, tax_rate = ? WHERE id = ?",
       [name, segment, description, price, taxRate, id]
     );
-    if (!result.changes) throw notFound("Service not found.");
+    if (!result.changes) throw notFound("Product not found.");
     res.json(await get("SELECT * FROM services WHERE id = ?", [id]));
   } catch (error) {
     next(error);

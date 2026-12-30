@@ -617,32 +617,9 @@ td strong { color: #30394a; font-size: 10px; font-weight: 700; }
   .auth-card { padding: 25px 20px; }
 }
 @media print {
-  @page { size: A4; margin: 0; }
+  @page { size: A4; margin: 14mm 16mm; }
   body { min-width: 0; margin: 0; background: #fff; }
-  body > :not(#form-dialog) { display: none !important; }
-  #form-dialog {
-    position: static;
-    display: block !important;
-    width: 100%;
-    max-width: none;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    overflow: visible;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    color: #1c2434;
-    background: #fff;
-  }
-  #form-dialog::backdrop, #form-dialog > :not(.modal-body) { display: none !important; }
-  #form-dialog .modal-body {
-    display: block;
-    max-height: none;
-    overflow: visible;
-    padding: 14mm 16mm;
-  }
-  #form-dialog .modal-body > :not(#print-document) { display: none !important; }
+  #form-dialog, #toast { display: none !important; }
   #print-document { width: 100%; margin: 0 auto; }
   #print-document .table-wrap { overflow: visible; }
   #print-document table { page-break-inside: auto; }
@@ -663,5 +640,30 @@ td strong { color: #30394a; font-size: 10px; font-weight: 700; }
   .demo-disclaimer-banner, .demo-footer-disclaimer, .watermark-tag {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
+  }
+}
+
+/* Inline Subpage Shell (replaces modal popups) */
+.subpage-shell { display: flex; flex-direction: column; gap: 16px; animation: slideFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+.subpage-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 4px; }
+.subpage-back-btn { background: #fff; border: 1px solid var(--line); color: var(--ink); font-weight: 700; gap: 8px; }
+.subpage-back-btn:hover { background: #f8fafc; border-color: #cbd5e1; transform: translateX(-2px); }
+.subpage-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.subpage-heading { margin-bottom: 4px; }
+.subpage-card { padding: 24px; }
+@media (max-width: 860px) {
+  .subpage-card { padding: 16px; }
+}
+@media print {
+  .sidebar, .workspace-topbar, .subpage-topbar, .subpage-heading { display: none !important; }
+  .app-shell, .workspace-main, .main-content, .page-content, .subpage-card {
+    display: block !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
   }
 }

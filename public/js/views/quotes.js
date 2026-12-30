@@ -110,7 +110,7 @@ export async function renderQuotes() {
   });
 }
 
-export async function openQuote(id) {
+export async function openQuote(id, onNavigate = null) {
   try {
     const [quote, currentSettings] = await Promise.all([
       api(`/api/quotes/${id}`),
@@ -165,7 +165,7 @@ export async function openQuote(id) {
           <strong>⚠️ DEMO NOTICE:</strong> This is a Demo application, so shared invoices and quotations are not Valid.
           <span class="watermark-pill-inline">Demo Quotation/Invoices</span>
         </div>
-        <p class="print-only muted-note" style="margin-top:20px">Thank you for considering our services.</p>
+        <p class="print-only muted-note" style="margin-top:20px">Thank you for considering our products.</p>
       </div>
     `;
 
@@ -187,15 +187,21 @@ export async function openQuote(id) {
       `Quotation ${escapeHtml(quote.quote_number)}`,
       `${escapeHtml(quote.customer.name)} · ${money(quote.total_paise)}`,
       body,
-      `<button class="button" type="button" data-close>Close</button>
-       ${
+      `${
          state.authenticatedUser?.role === "admin"
            ? `<button class="button danger" type="button" data-delete-quote="${quote.id}" data-document-number="${escapeHtml(quote.quote_number)}">Delete quote</button>`
            : ""
        }
        <a class="button" href="/api/quotes/${quote.id}/pdf" download="${quote.quote_number}.pdf">Download PDF</a>
        <button class="button" type="button" data-print>Print</button>
-       <a class="button whatsapp-button" href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener noreferrer">Share to WhatsApp</a>`
+       <a class="button whatsapp-button" href="${escapeHtml(shareUrl)}" target="_blank" rel="noopener noreferrer">Share to WhatsApp</a>`,
+      {
+        backLabel: state.currentPage === "dashboard" ? "Back to Dashboard" : "Back to Quotes",
+        onBack: () =>
+          typeof onNavigate === "function"
+            ? onNavigate(state.currentPage === "dashboard" ? "dashboard" : "quotes")
+            : renderQuotes(),
+      }
     );
   } catch (error) {
     notify(error.message, true);
