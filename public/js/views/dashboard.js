@@ -2,8 +2,8 @@
  * Dashboard / Business Intelligence view
  * Interactive charts, revenue analytics & receivables tracking
  */
-import { api } from "../api.js?v=6";
-import { state } from "../state.js?v=6";
+import { api } from "../api.js?v=7";
+import { state } from "../state.js?v=7";
 import {
   escapeHtml,
   money,
@@ -12,9 +12,9 @@ import {
   heading,
   emptyState,
   setPageTitle,
-} from "../utils.js?v=6";
-import { invoiceTable } from "./invoices.js?v=6";
-import { quoteTable } from "./quotes.js?v=6";
+} from "../utils.js?v=7";
+import { invoiceTable } from "./invoices.js?v=7";
+import { quoteTable } from "./quotes.js?v=7";
 
 export async function renderDashboard() {
   setPageTitle("Dashboard");
@@ -67,7 +67,7 @@ export async function renderDashboard() {
           <span class="hero-status-pill"><span class="pulse-dot-green"></span> Live Metrics</span>
         </div>
         <h1>Good day, ${businessShortName}</h1>
-        <p class="hero-subtitle">Real-time visibility into revenue, cash flow trends, and invoice receivables.</p>
+        <p class="hero-subtitle">Real-time UAE executive visibility into AED revenue, 5% VAT billing, and receivables.</p>
       </div>
       <div class="hero-actions">
         ${
@@ -88,7 +88,7 @@ export async function renderDashboard() {
       <article class="stat-card">
         <div class="stat-top">
           <span>Outstanding</span>
-          <span class="stat-icon">₹</span>
+          <span class="stat-icon">◈</span>
         </div>
         <p class="stat-value">${state.access.invoices ? money(data.outstanding_paise) : "Restricted"}</p>
         <p class="stat-caption">${state.access.invoices ? "Balance due across open invoices" : "Access restricted by administrator"}</p>
@@ -361,7 +361,7 @@ function initDashboardCharts(data) {
             callbacks: {
               label: function (context) {
                 const val = context.parsed.y || 0;
-                return ` ${context.dataset.label}: ₹${val.toLocaleString("en-IN")}`;
+                return ` ${context.dataset.label}: AED ${val.toLocaleString("en-AE")}`;
               },
             },
           },
@@ -390,9 +390,9 @@ function initDashboardCharts(data) {
                 size: 10,
               },
               callback: function (value) {
-                if (value >= 100000) return `₹${(value / 100000).toFixed(1)}L`;
-                if (value >= 1000) return `₹${(value / 1000).toFixed(0)}k`;
-                return `₹${value}`;
+                if (value >= 1000000) return `AED ${(value / 1000000).toFixed(1)}M`;
+                if (value >= 1000) return `AED ${(value / 1000).toFixed(0)}k`;
+                return `AED ${value}`;
               },
             },
           },
@@ -415,7 +415,7 @@ function initDashboardCharts(data) {
     const chartLabels = ["Fully Paid", "Partially Paid", "Pending / Sent", "Overdue"];
     const chartData = hasData ? [paidAmt, partialAmt, sentAmt, overdueAmt] : [1];
     const chartColors = hasData
-      ? ["#10b981", "#f59e0b", "#6366f1", "#f43f5e"]
+      ? ["#059669", "#c9a24d", "#1d4ed8", "#dc2626"]
       : ["#e2e8f0"];
 
     window._statusChartInstance = new window.Chart(ctx, {
@@ -445,7 +445,7 @@ function initDashboardCharts(data) {
             display: false,
           },
           tooltip: {
-            backgroundColor: "#1e293b",
+            backgroundColor: "#0f172a",
             titleColor: "#f8fafc",
             bodyColor: "#f1f5f9",
             padding: 10,
@@ -457,7 +457,7 @@ function initDashboardCharts(data) {
                 const val = context.parsed || 0;
                 const total = context.dataset.data.reduce((a, b) => a + b, 0) || 1;
                 const pct = ((val / total) * 100).toFixed(1);
-                return ` ${context.label}: ₹${val.toLocaleString("en-IN")} (${pct}%)`;
+                return ` ${context.label}: AED ${val.toLocaleString("en-AE")} (${pct}%)`;
               },
             },
           },

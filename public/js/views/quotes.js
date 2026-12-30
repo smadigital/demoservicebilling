@@ -1,8 +1,8 @@
 /**
  * Quotations & Estimates view
  */
-import { api } from "../api.js?v=6";
-import { state } from "../state.js?v=6";
+import { api } from "../api.js?v=7";
+import { state } from "../state.js?v=7";
 import {
   escapeHtml,
   money,
@@ -12,9 +12,9 @@ import {
   heading,
   emptyState,
   setPageTitle,
-} from "../utils.js?v=6";
-import { openModal } from "../components/modal.js?v=6";
-import { documentBrand, whatsappShareUrl } from "../components/brand.js?v=6";
+} from "../utils.js?v=7";
+import { openModal } from "../components/modal.js?v=7";
+import { documentBrand, whatsappShareUrl } from "../components/brand.js?v=7";
 
 export function quoteTable(rows) {
   if (!rows || !rows.length) {
@@ -139,7 +139,7 @@ export async function openQuote(id, onNavigate = null) {
           <span>Email</span><strong>${escapeHtml(quote.customer.email || "—")}</strong>
           <span>Valid until</span><strong>${dateFormat(quote.valid_until)}</strong>
           ${quote.customer.address ? `<span>Address</span><strong>${escapeHtml(quote.customer.address)}</strong>` : ""}
-          ${quote.customer.gstin ? `<span>GSTIN</span><strong>${escapeHtml(quote.customer.gstin)}</strong>` : ""}
+          ${quote.customer.gstin ? `<span>TRN</span><strong>${escapeHtml(quote.customer.gstin)}</strong>` : ""}
         </div>
         <div class="table-wrap" style="margin-top:20px">
           <table>

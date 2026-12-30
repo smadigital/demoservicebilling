@@ -1,8 +1,8 @@
 /**
  * Services catalogue view
  */
-import { api } from "../api.js?v=6";
-import { state } from "../state.js?v=6";
+import { api } from "../api.js?v=7";
+import { state } from "../state.js?v=7";
 import {
   escapeHtml,
   money,
@@ -12,8 +12,8 @@ import {
   setPageTitle,
   notify,
   field,
-} from "../utils.js?v=6";
-import { openModal, closeModal } from "../components/modal.js?v=6";
+} from "../utils.js?v=7";
+import { openModal, closeModal } from "../components/modal.js?v=7";
 
 export function serviceTable(rows) {
   if (!rows || !rows.length) {
@@ -101,11 +101,11 @@ export function openServiceForm(service = null, onSaved = null) {
     <form id="service-form" class="form-grid">
       ${field("Product name", "name", service?.name || "", "text", true)}
       ${field("Segment", "segment", service?.segment || "Web & App Development", "text", true)}
-      ${field("Price (₹)", "price", service ? rupees(service.price_paise) : "", "number", true)}
+      ${field("Price (AED)", "price", service ? rupees(service.price_paise) : "", "number", true)}
       <div class="field">
-        <label for="tax_rate">Default tax (%)</label>
+        <label for="tax_rate">Default VAT (%)</label>
         <input id="tax_rate" name="tax_rate" type="number" min="0" max="100" step="0.01" value="${
-          service?.tax_rate ?? 18
+          service?.tax_rate ?? 5
         }" />
       </div>
       <div class="field full">

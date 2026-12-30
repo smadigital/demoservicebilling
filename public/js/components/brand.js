@@ -1,7 +1,7 @@
 /**
  * Document branding and sharing helpers
  */
-import { escapeHtml, dateFormat, money, statusPill } from "../utils.js?v=6";
+import { escapeHtml, dateFormat, money, statusPill } from "../utils.js?v=7";
 
 export function documentBrand(settings, label, number, status) {
   const businessName = escapeHtml(settings?.business_name || "SMADemo Technologies");
@@ -24,7 +24,7 @@ export function documentBrand(settings, label, number, status) {
             ${businessAddress ? `${businessAddress}<br>` : ""}
             ${businessPhone ? `Phone / WhatsApp: ${businessPhone}<br>` : ""}
             ${businessEmail ? `Email: ${businessEmail}` : ""}
-            ${businessGstin ? `<br>GSTIN: ${businessGstin}` : ""}
+            ${businessGstin ? `<br>TRN: ${businessGstin}` : ""}
           </div>
         </div>
       </div>

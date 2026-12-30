@@ -14,9 +14,9 @@ export function escapeHtml(value) {
 }
 
 export function money(paise) {
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat("en-AE", {
     style: "currency",
-    currency: "INR",
+    currency: "AED",
     maximumFractionDigits: 2,
   }).format((Number(paise) || 0) / 100);
 }
@@ -27,7 +27,7 @@ export function rupees(paise) {
 
 export function dateFormat(date) {
   if (!date) return "—";
-  return new Intl.DateTimeFormat("en-IN", {
+  return new Intl.DateTimeFormat("en-AE", {
     day: "2-digit",
     month: "short",
     year: "numeric",

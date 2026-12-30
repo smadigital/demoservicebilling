@@ -1,8 +1,8 @@
 /**
  * Customers management view
  */
-import { api } from "../api.js?v=6";
-import { state } from "../state.js?v=6";
+import { api } from "../api.js?v=7";
+import { state } from "../state.js?v=7";
 import {
   escapeHtml,
   heading,
@@ -10,8 +10,8 @@ import {
   setPageTitle,
   notify,
   field,
-} from "../utils.js?v=6";
-import { openModal, closeModal } from "../components/modal.js?v=6";
+} from "../utils.js?v=7";
+import { openModal, closeModal } from "../components/modal.js?v=7";
 
 export function customerTable(rows) {
   if (!rows || !rows.length) {
@@ -27,7 +27,7 @@ export function customerTable(rows) {
             <th>Segment</th>
             <th>Email</th>
             <th>Phone</th>
-            <th>GSTIN</th>
+            <th>TRN</th>
             ${state.access.customers_manage ? "<th></th>" : ""}
           </tr>
         </thead>
@@ -98,7 +98,7 @@ export function openCustomerForm(customer = null, onSaved = null) {
       ${field("Industry segment", "segment", customer?.segment || "Enterprise Tech", "text", true)}
       ${field("Email", "email", customer?.email || "", "email")}
       ${field("Phone", "phone", customer?.phone || "")}
-      ${field("GSTIN / Tax ID (optional)", "gstin", customer?.gstin || "")}
+      ${field("TRN / Tax ID (optional)", "gstin", customer?.gstin || "")}
       ${field("Billing address", "address", customer?.address || "", "textarea", false, true)}
     </form>
   `;

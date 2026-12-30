@@ -1,8 +1,8 @@
 /**
  * Invoices view and document management
  */
-import { api } from "../api.js?v=6";
-import { state } from "../state.js?v=6";
+import { api } from "../api.js?v=7";
+import { state } from "../state.js?v=7";
 import {
   escapeHtml,
   money,
@@ -16,9 +16,9 @@ import {
   setPageTitle,
   today,
   field,
-} from "../utils.js?v=6";
-import { openModal, closeModal, getDialog } from "../components/modal.js?v=6";
-import { documentBrand, whatsappShareUrl } from "../components/brand.js?v=6";
+} from "../utils.js?v=7";
+import { openModal, closeModal, getDialog } from "../components/modal.js?v=7";
+import { documentBrand, whatsappShareUrl } from "../components/brand.js?v=7";
 
 export function invoiceTable(rows, compact = false) {
   if (!rows || !rows.length) {
@@ -154,7 +154,7 @@ export async function openInvoice(id, onStateChanged = null) {
           <span>Email</span><strong>${escapeHtml(invoice.customer.email || "—")}</strong>
           <span>Due date</span><strong>${dateFormat(invoice.due_date)}</strong>
           ${invoice.customer.address ? `<span>Address</span><strong>${escapeHtml(invoice.customer.address)}</strong>` : ""}
-          ${invoice.customer.gstin ? `<span>GSTIN</span><strong>${escapeHtml(invoice.customer.gstin)}</strong>` : ""}
+          ${invoice.customer.gstin ? `<span>TRN</span><strong>${escapeHtml(invoice.customer.gstin)}</strong>` : ""}
         </div>
         <div class="table-wrap" style="margin-top:20px">
           <table>
@@ -301,7 +301,7 @@ export function openDocumentForm(type, onCreated = null) {
             <tr>
               <th>Product / description</th>
               <th>Qty</th>
-              <th>Rate (₹)</th>
+              <th>Rate (AED)</th>
               <th>Tax %</th>
               <th></th>
             </tr>
@@ -326,10 +326,10 @@ export function openDocumentForm(type, onCreated = null) {
       }
 
       <div class="totals">
-        <div class="total-row"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
-        <div class="total-row"><span>Tax</span><strong id="tax-total">₹0.00</strong></div>
-        ${!isQuote ? `<div class="total-row" id="discount-row" hidden><span id="discount-label">Discount</span><strong id="discount-total">−₹0.00</strong></div>` : ""}
-        <div class="total-row grand"><span>Total</span><strong id="grand-total">₹0.00</strong></div>
+        <div class="total-row"><span>Subtotal</span><strong id="subtotal">AED 0.00</strong></div>
+        <div class="total-row"><span>VAT</span><strong id="tax-total">AED 0.00</strong></div>
+        ${!isQuote ? `<div class="total-row" id="discount-row" hidden><span id="discount-label">Discount</span><strong id="discount-total">−AED 0.00</strong></div>` : ""}
+        <div class="total-row grand"><span>Total</span><strong id="grand-total">AED 0.00</strong></div>
       </div>
 
       <div class="field" style="margin-top:15px">
@@ -448,7 +448,7 @@ export function addLine() {
     <td data-label="Qty">
       <input class="item-quantity" type="number" min="0.01" step="0.01" value="1" aria-label="Quantity" required />
     </td>
-    <td data-label="Rate (₹)">
+    <td data-label="Rate (AED)">
       <input class="item-price" type="number" min="0" step="0.01" value="0" aria-label="Rate in rupees" required />
     </td>
     <td data-label="Tax %">
@@ -507,7 +507,7 @@ export function updateTotals() {
 export function openPaymentForm(invoiceId, onPaymentSaved = null) {
   const body = `
     <form id="payment-form" class="form-grid">
-      ${field("Amount received (₹)", "amount", "", "number", true)}
+      ${field("Amount received (AED)", "amount", "", "number", true)}
       <div class="field">
         <label for="payment_date">Payment date</label>
         <input id="payment_date" name="payment_date" type="date" value="${today}" required />

@@ -229,15 +229,15 @@ async function seedDatabase(dbPath) {
     );
   `);
 
-  // 1. Seed Business Settings
+  // 1. Seed Business Settings (UAE)
   const defaultSettings = [
-    ["business_name", "SMADemo"],
-    ["business_email", "billing@smadigital.in"],
-    ["business_phone", "+91 93423 12115"],
-    ["business_address", "SMA Digital Hub, Tamil Nadu, India"],
-    ["business_gstin", "33ABCDE1234F1Z5"],
+    ["business_name", "SMA Digital FZ-LLC"],
+    ["business_email", "billing@smadigital.ae"],
+    ["business_phone", "+971 4 512 8890"],
+    ["business_address", "Level 14, Boulevard Plaza Tower 1, Downtown Dubai, UAE"],
+    ["business_gstin", "100482910300003"],
     ["invoice_prefix", "INV"],
-    ["payment_terms", "Payment due within 15 days of invoice date"],
+    ["payment_terms", "Payment due within 15 days via UAE Bank Transfer (IBAN) or Corporate Card"],
   ];
   for (const [k, v] of defaultSettings) {
     await run("INSERT INTO settings (key, value) VALUES (?, ?)", [k, v]);
@@ -282,78 +282,78 @@ async function seedDatabase(dbPath) {
     ]);
   }
 
-  // 4. Seed Services across segments
+  // 4. Seed Products across segments (UAE AED pricing, 5% VAT)
   const demoServices = [
     {
-      name: "Enterprise Web Application",
+      name: "Enterprise Web Platform",
       segment: "Web & App Development",
-      description: "Full-stack cloud-native web application with React frontend, Node.js API, responsive UI/UX, database architecture, and automated CI/CD deployment.",
-      price_paise: 12500000, // ₹1,25,000
-      tax_rate: 18.0,
+      description: "Full-stack cloud-native enterprise portal with React frontend, Node.js API, bilingual EN/AR support, and automated CI/CD.",
+      price_paise: 4500000, // AED 45,000
+      tax_rate: 5.0,
       active: 1,
     },
     {
       name: "Cloud Infrastructure & DevOps Setup",
       segment: "Cloud & DevOps",
-      description: "Configuration of production cloud infrastructure on GCP/AWS, Docker containerization, Kubernetes cluster setup, and monitoring alerts.",
-      price_paise: 4500000, // ₹45,000
-      tax_rate: 18.0,
+      description: "UAE region cloud infrastructure (AWS me-central-1 / GCP Doha), Docker containers, Kubernetes cluster, and 24/7 monitoring.",
+      price_paise: 1850000, // AED 18,500
+      tax_rate: 5.0,
       active: 1,
     },
     {
       name: "UI/UX Design System & Prototyping",
       segment: "Design & Branding",
-      description: "Comprehensive design system kit, interactive high-fidelity Figma prototypes, accessibility review, and design handoff specifications.",
-      price_paise: 3500000, // ₹35,000
-      tax_rate: 18.0,
+      description: "Executive design system kit, bilingual RTL/LTR Figma prototypes, accessibility review, and engineering handoff.",
+      price_paise: 1400000, // AED 14,000
+      tax_rate: 5.0,
       active: 1,
     },
     {
-      name: "Mobile Application Development",
+      name: "Mobile Application (iOS & Android)",
       segment: "Web & App Development",
-      description: "Cross-platform mobile app development (iOS & Android) with push notifications, offline data sync, secure biometrics, and app store deployment.",
-      price_paise: 9500000, // ₹95,000
-      tax_rate: 18.0,
+      description: "Cross-platform mobile app with UAE Pass / biometrics, push notifications, offline sync, and App Store / Google Play release.",
+      price_paise: 3800000, // AED 38,000
+      tax_rate: 5.0,
       active: 1,
     },
     {
-      name: "Technical SEO & Speed Optimization",
+      name: "Technical SEO & Performance Audit",
       segment: "Design & Branding",
-      description: "Comprehensive Core Web Vitals audit, speed optimization, structured data schema, crawl budget optimization, and search rankings report.",
-      price_paise: 1800000, // ₹18,000
-      tax_rate: 18.0,
+      description: "Core Web Vitals optimization, Arabic & English structured schema, edge caching, and search performance reporting.",
+      price_paise: 750000, // AED 7,500
+      tax_rate: 5.0,
       active: 1,
     },
     {
-      name: "Monthly Managed Maintenance Retainer",
+      name: "Monthly Managed SLA Retainer",
       segment: "Managed Services",
-      description: "Monthly technical maintenance retainer including security patches, database backups, uptime monitoring (99.9%), and 20 hours of feature enhancements.",
-      price_paise: 2500000, // ₹25,000
-      tax_rate: 18.0,
+      description: "Monthly technical retainer with security patching, encrypted backups, 99.95% uptime SLA, and 20 enhancement hours.",
+      price_paise: 950000, // AED 9,500
+      tax_rate: 5.0,
       active: 1,
     },
     {
-      name: "Payment Gateway & API Integration",
+      name: "UAE Payment Gateway Integration",
       segment: "Security & API",
-      description: "Integration of Stripe, Razorpay, or PayPal payment gateways with webhook listeners, refund automation, and fraud detection compliance.",
-      price_paise: 2200000, // ₹22,000
-      tax_rate: 18.0,
+      description: "Integration of Telr, Network International, Checkout.com, or Stripe UAE with webhook reconciliation and Apple Pay.",
+      price_paise: 850000, // AED 8,500
+      tax_rate: 5.0,
       active: 1,
     },
     {
       name: "Zero-Trust Security & SSL Suite",
       segment: "Security & API",
-      description: "Enterprise WAF, automated SSL/TLS certificate lifecycle, DDoS mitigation, and quarterly penetration testing.",
-      price_paise: 3000000, // ₹30,000
-      tax_rate: 18.0,
+      description: "Enterprise WAF, automated TLS lifecycle, DDoS mitigation, and NESA / ISO-27001 readiness audit.",
+      price_paise: 1200000, // AED 12,000
+      tax_rate: 5.0,
       active: 1,
     },
     {
       name: "Managed Cloud Database & Backups",
       segment: "Cloud & DevOps",
-      description: "High-availability PostgreSQL/MySQL cluster management, automated point-in-time recovery, and read-replica scaling.",
-      price_paise: 2800000, // ₹28,000
-      tax_rate: 18.0,
+      description: "High-availability PostgreSQL cluster management, automated point-in-time recovery, and UAE data-residency compliance.",
+      price_paise: 1100000, // AED 11,000
+      tax_rate: 5.0,
       active: 1,
     },
   ];
@@ -365,55 +365,55 @@ async function seedDatabase(dbPath) {
     );
   }
 
-  // 5. Seed Customers across industry segments
+  // 5. Seed Customers across UAE industry segments
   const demoCustomers = [
     {
-      name: "Acme Global Technologies",
+      name: "Al Noor Holdings LLC",
       segment: "Enterprise Tech",
-      email: "accounts@acmeglobal.demo",
-      phone: "+1 (555) 789-0123",
-      address: "742 Evergreen Terrace, Tech Park Sector 4, Silicon Bay, CA 94025",
-      gstin: "27AAACA1234A1Z5",
+      email: "accounts@alnoorholdings.ae",
+      phone: "+971 4 389 4120",
+      address: "Office 2104, Index Tower, DIFC, Dubai, UAE",
+      gstin: "100234567800003",
     },
     {
-      name: "Stellar Media Works",
+      name: "Emirates Pulse Media FZ-LLC",
       segment: "Media & Creative",
-      email: "finance@stellarmedia.demo",
-      phone: "+1 (555) 456-7890",
-      address: "Floor 12, Skyline Media Center, Broadway District, NY 10001",
-      gstin: "36BBBPS5678B1Z2",
+      email: "finance@emiratespulse.ae",
+      phone: "+971 2 645 7710",
+      address: "twofour54 Media Zone, Yas Creative Hub, Abu Dhabi, UAE",
+      gstin: "100345678900003",
     },
     {
-      name: "Horizon Healthcare Solutions",
+      name: "Crescent Care Clinics LLC",
       segment: "Healthcare",
-      email: "billing@horizonhealth.demo",
-      phone: "+1 (555) 321-6540",
-      address: "Building B, Medical Arts Center, West Lake Avenue, Chicago, IL 60601",
-      gstin: "29AAACH9876C1Z4",
+      email: "billing@crescentcare.ae",
+      phone: "+971 4 421 9030",
+      address: "Building 48, Dubai Healthcare City, Dubai, UAE",
+      gstin: "100456789000003",
     },
     {
-      name: "Vanguard Logistics Ltd",
+      name: "Jebel Ali Freight & Logistics",
       segment: "Logistics & Supply Chain",
-      email: "invoices@vanguardlogistics.demo",
-      phone: "+1 (555) 654-9870",
-      address: "Terminal 5, Port Logistics Zone, Harbor Road, Seattle, WA 98101",
-      gstin: "33AAACV4321D1Z8",
+      email: "ap@jafreight.ae",
+      phone: "+971 4 881 5540",
+      address: "JAFZA South Zone 3, Jebel Ali Free Zone, Dubai, UAE",
+      gstin: "100567890100003",
     },
     {
-      name: "Nexus Retail Dynamics",
+      name: "Oasis Retail Group",
       segment: "Retail & E-Commerce",
-      email: "admin@nexusretail.demo",
-      phone: "+1 (555) 987-1234",
-      address: "Commerce Hub Plaza, 500 Market Square, Austin, TX 78701",
-      gstin: "07AAACN8765E1Z9",
+      email: "treasury@oasisretail.ae",
+      phone: "+971 6 534 2210",
+      address: "Al Majaz Commercial Tower, Corniche Road, Sharjah, UAE",
+      gstin: "100678901200003",
     },
     {
-      name: "FinEdge Capital Partners",
+      name: "Gulf Horizon FinTech Ltd",
       segment: "FinTech & Banking",
-      email: "treasury@finedge.demo",
-      phone: "+91 98201 44550",
-      address: "Tower B, Bandra Kurla Complex, Mumbai, MH 400051",
-      gstin: "27AAACF4321G1Z3",
+      email: "finance@gulfhorizon.ae",
+      phone: "+971 2 612 9800",
+      address: "Al Khatem Tower, ADGM Square, Al Maryah Island, Abu Dhabi, UAE",
+      gstin: "100789012300003",
     },
   ];
 
@@ -654,403 +654,403 @@ async function seedDatabase(dbPath) {
     );
   }
 
-  // 6. Seed Quotes across statuses
-  // Quote 1: Accepted (Acme Global)
+  // 6. Seed Quotes across statuses (UAE 5% VAT, AED)
+  // Quote 1: Accepted (Al Noor Holdings LLC)
   const q1 = await run(
     `INSERT INTO quotes (quote_number, customer_id, issue_date, valid_until, status, subtotal_paise, tax_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "Q-000001",
-      1, // Acme Global
+      1,
       "2026-11-01",
       "2026-12-01",
       "accepted",
-      17000000, // ₹1,70,000
-      3060000,  // ₹30,600 (18%)
-      20060000, // ₹2,00,600
-      "Proposed Q4 technical infrastructure upgrade and web portal redesign.",
+      6350000, // AED 63,500
+      317500,  // AED 3,175 (5% VAT)
+      6667500, // AED 66,675
+      "Proposed Q4 DIFC enterprise web platform and UAE cloud infrastructure upgrade.",
     ]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q1.lastID, 1, "Enterprise Web Application", 1, 12500000, 18, 14750000]
+    [q1.lastID, 1, "Enterprise Web Platform", 1, 4500000, 5, 4725000]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q1.lastID, 2, "Cloud Infrastructure & DevOps Setup", 1, 4500000, 18, 5310000]
+    [q1.lastID, 2, "Cloud Infrastructure & DevOps Setup", 1, 1850000, 5, 1942500]
   );
 
-  // Quote 2: Sent (Horizon Healthcare)
+  // Quote 2: Sent (Crescent Care Clinics LLC)
   const q2 = await run(
     `INSERT INTO quotes (quote_number, customer_id, issue_date, valid_until, status, subtotal_paise, tax_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "Q-000002",
-      3, // Horizon Healthcare
+      3,
       "2026-11-08",
       "2026-12-30",
       "sent",
-      13000000, // ₹1,30,000
-      2340000,  // ₹23,400
-      15340000, // ₹1,53,400
-      "Estimate for healthcare patient portal mobile app and interactive prototyping.",
+      5200000, // AED 52,000
+      260000,  // AED 2,600 (5% VAT)
+      5460000, // AED 54,600
+      "Estimate for Dubai Healthcare City patient mobile app and bilingual UI/UX system.",
     ]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q2.lastID, 4, "Mobile Application Development", 1, 9500000, 18, 11210000]
+    [q2.lastID, 4, "Mobile Application (iOS & Android)", 1, 3800000, 5, 3990000]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q2.lastID, 3, "UI/UX Design System & Prototyping", 1, 3500000, 18, 4130000]
+    [q2.lastID, 3, "UI/UX Design System & Prototyping", 1, 1400000, 5, 1470000]
   );
 
-  // Quote 3: Sent (Nexus Retail)
+  // Quote 3: Sent (Oasis Retail Group)
   const q3 = await run(
     `INSERT INTO quotes (quote_number, customer_id, issue_date, valid_until, status, subtotal_paise, tax_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "Q-000003",
-      5, // Nexus Retail
+      5,
       "2026-11-10",
       "2026-12-20",
       "sent",
-      4000000, // ₹40,000
-      720000,  // ₹7,200
-      4720000, // ₹47,200
-      "E-commerce speed optimization and checkout payment integration.",
+      1600000, // AED 16,000
+      80000,   // AED 800 (5% VAT)
+      1680000, // AED 16,800
+      "E-commerce performance optimization and Telr / Apple Pay checkout integration.",
     ]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q3.lastID, 5, "Technical SEO & Speed Optimization", 1, 1800000, 18, 2124000]
+    [q3.lastID, 5, "Technical SEO & Performance Audit", 1, 750000, 5, 787500]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q3.lastID, 7, "Payment Gateway & API Integration", 1, 2200000, 18, 2596000]
+    [q3.lastID, 7, "UAE Payment Gateway Integration", 1, 850000, 5, 892500]
   );
 
-  // Quote 4: Sent (Acme Global - Phase 2 Security)
+  // Quote 4: Sent (Al Noor Holdings LLC - Phase 2 Security)
   const q4 = await run(
     `INSERT INTO quotes (quote_number, customer_id, issue_date, valid_until, status, subtotal_paise, tax_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "Q-000004",
-      1, // Acme Global
+      1,
       "2026-12-12",
       "2027-01-15",
       "sent",
-      5800000, // ₹58,000
-      1044000, // ₹10,440
-      6844000, // ₹68,440
-      "Phase 2 Zero-Trust Security Suite & Managed Cloud Database upgrade.",
+      2300000, // AED 23,000
+      115000,  // AED 1,150 (5% VAT)
+      2415000, // AED 24,150
+      "Phase 2 Zero-Trust Security Suite & UAE Managed Cloud Database upgrade.",
     ]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q4.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 3000000, 18, 3540000]
+    [q4.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 1200000, 5, 1260000]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q4.lastID, 9, "Managed Cloud Database & Backups", 1, 2800000, 18, 3304000]
+    [q4.lastID, 9, "Managed Cloud Database & Backups", 1, 1100000, 5, 1155000]
   );
 
-  // Quote 5: Declined (Stellar Media)
+  // Quote 5: Declined (Emirates Pulse Media FZ-LLC)
   const q5 = await run(
     `INSERT INTO quotes (quote_number, customer_id, issue_date, valid_until, status, subtotal_paise, tax_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "Q-000005",
-      2, // Stellar Media
+      2,
       "2026-09-18",
       "2026-10-18",
       "declined",
-      9500000,
-      1710000,
-      11210000,
+      3800000,
+      190000,
+      3990000,
       "Native mobile companion app (deferred to Q2 2027).",
     ]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q5.lastID, 4, "Mobile Application Development", 1, 9500000, 18, 11210000]
+    [q5.lastID, 4, "Mobile Application (iOS & Android)", 1, 3800000, 5, 3990000]
   );
 
-  // Quote 6: Accepted (FinEdge Capital)
+  // Quote 6: Accepted (Gulf Horizon FinTech Ltd)
   const q6 = await run(
     `INSERT INTO quotes (quote_number, customer_id, issue_date, valid_until, status, subtotal_paise, tax_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "Q-000006",
-      6, // FinEdge Capital
+      6,
       "2026-12-01",
       "2027-01-01",
       "accepted",
-      15500000,
-      2790000,
-      18290000,
-      "Institutional investor dashboard and SOC-2 security vault.",
+      5700000, // AED 57,000
+      285000,  // AED 2,850
+      5985000, // AED 59,850
+      "ADGM institutional investor dashboard and NESA security vault.",
     ]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q6.lastID, 1, "Enterprise Web Application", 1, 12500000, 18, 14750000]
+    [q6.lastID, 1, "Enterprise Web Platform", 1, 4500000, 5, 4725000]
   );
   await run(
     `INSERT INTO quote_items (quote_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [q6.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 3000000, 18, 3540000]
+    [q6.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 1200000, 5, 1260000]
   );
 
-  // 7. Seed Invoices across months and statuses
-  // Invoice 1: INV-000001 (Acme Global - Paid with 5% discount)
+  // 7. Seed Invoices across months and statuses (UAE 5% VAT, AED)
+  // Invoice 1: INV-000001 (Al Noor Holdings LLC - Paid with 5% discount)
   const inv1 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000001",
-      1, // Acme Global
+      1,
       null,
       "2026-08-15",
       "2026-08-30",
       "sent",
-      12500000,
-      2250000,
+      4500000,
+      225000,
       5.0,
-      625000,
-      14125000,
-      "Milestone 1: Web application core architecture and database setup.",
+      225000,
+      4500000,
+      "Milestone 1: Enterprise web platform core architecture and database setup.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv1.lastID, 1, "Enterprise Web Application", 1, 12500000, 18, 14750000]
+    [inv1.lastID, 1, "Enterprise Web Platform", 1, 4500000, 5, 4725000]
   );
   await run(
     `INSERT INTO payments (invoice_id, amount_paise, payment_date, method, reference, notes)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [inv1.lastID, 14125000, "2026-08-25", "Bank transfer", "TXN-88492019", "Full payment received via NEFT/Wire."]
+    [inv1.lastID, 4500000, "2026-08-25", "Bank transfer", "IBAN-UAE-884920", "Full payment received via UAE IBAN transfer."]
   );
 
-  // Invoice 2: INV-000002 (Stellar Media - Partially Paid)
+  // Invoice 2: INV-000002 (Emirates Pulse Media FZ-LLC - Partially Paid)
   const inv2 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000002",
-      2, // Stellar Media
+      2,
       null,
       "2026-09-28",
       "2026-10-20",
       "sent",
-      5300000,
-      954000,
+      2150000,
+      107500,
       0,
       0,
-      6254000,
-      "Brand identity system and interactive high-fidelity prototype handoff.",
+      2257500,
+      "Bilingual brand design system and technical SEO audit handoff.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv2.lastID, 3, "UI/UX Design System & Prototyping", 1, 3500000, 18, 4130000]
+    [inv2.lastID, 3, "UI/UX Design System & Prototyping", 1, 1400000, 5, 1470000]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv2.lastID, 5, "Technical SEO & Speed Optimization", 1, 1800000, 18, 2124000]
+    [inv2.lastID, 5, "Technical SEO & Performance Audit", 1, 750000, 5, 787500]
   );
   await run(
     `INSERT INTO payments (invoice_id, amount_paise, payment_date, method, reference, notes)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [inv2.lastID, 3000000, "2026-10-05", "UPI", "UPI/2026/894021", "First installment received."]
+    [inv2.lastID, 1200000, "2026-10-05", "Bank transfer", "WIO-2026-894021", "First installment received."]
   );
 
-  // Invoice 3: INV-000003 (Horizon Healthcare - Paid)
+  // Invoice 3: INV-000003 (Crescent Care Clinics LLC - Paid)
   const inv3 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000003",
-      3, // Horizon Healthcare
+      3,
       null,
       "2026-10-05",
       "2026-10-20",
       "sent",
-      2500000,
-      450000,
+      950000,
+      47500,
       0,
       0,
-      2950000,
-      "Monthly managed maintenance and 24/7 technical monitoring retainer.",
+      997500,
+      "Monthly managed SLA retainer and 24/7 monitoring.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv3.lastID, 6, "Monthly Managed Maintenance Retainer", 1, 2500000, 18, 2950000]
+    [inv3.lastID, 6, "Monthly Managed SLA Retainer", 1, 950000, 5, 997500]
   );
   await run(
     `INSERT INTO payments (invoice_id, amount_paise, payment_date, method, reference, notes)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [inv3.lastID, 2950000, "2026-10-18", "Credit Card", "CC-7721094", "Auto-settled corporate card."]
+    [inv3.lastID, 997500, "2026-10-18", "Credit card", "TELR-7721094", "Settled via corporate Visa."]
   );
 
-  // Invoice 4: INV-000004 (Vanguard Logistics - Overdue)
+  // Invoice 4: INV-000004 (Jebel Ali Freight & Logistics - Overdue)
   const inv4 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000004",
-      4, // Vanguard Logistics
+      4,
       null,
       "2026-10-01",
       "2026-10-20",
       "sent",
-      4500000,
-      810000,
+      1850000,
+      92500,
       0,
       0,
-      5310000,
-      "DevOps automated CI/CD pipeline and multi-region cloud cluster setup.",
+      1942500,
+      "JAFZA DevOps CI/CD pipeline and UAE cloud cluster setup.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv4.lastID, 2, "Cloud Infrastructure & DevOps Setup", 1, 4500000, 18, 5310000]
+    [inv4.lastID, 2, "Cloud Infrastructure & DevOps Setup", 1, 1850000, 5, 1942500]
   );
 
-  // Invoice 5: INV-000005 (Nexus Retail - Sent with 10% promo discount)
+  // Invoice 5: INV-000005 (Oasis Retail Group - Sent with 10% promo discount)
   const inv5 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000005",
-      5, // Nexus Retail
+      5,
       null,
       "2026-12-15",
       "2027-01-10",
       "sent",
-      2200000,
-      396000,
+      850000,
+      42500,
       10.0,
-      220000,
-      2376000,
-      "Payment gateway integration with special Q4 early adopter promo discount.",
+      85000,
+      807500,
+      "UAE Payment Gateway integration with Q4 partner discount.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv5.lastID, 7, "Payment Gateway & API Integration", 1, 2200000, 18, 2596000]
+    [inv5.lastID, 7, "UAE Payment Gateway Integration", 1, 850000, 5, 892500]
   );
 
-  // Invoice 6: INV-000006 (Acme Global - Partially Paid from Quote 1)
+  // Invoice 6: INV-000006 (Al Noor Holdings LLC - Partially Paid)
   const inv6 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000006",
-      1, // Acme Global
+      1,
       q1.lastID,
       "2026-11-12",
       "2027-01-15",
       "sent",
-      14000000,
-      2520000,
+      5650000,
+      282500,
       0,
       0,
-      16520000,
-      "Phase 2: Mobile App & Multi-Region GCP Cluster deployment.",
+      5932500,
+      "Phase 2: Mobile App & UAE Cloud Infrastructure deployment.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv6.lastID, 4, "Mobile Application Development", 1, 9500000, 18, 11210000]
+    [inv6.lastID, 4, "Mobile Application (iOS & Android)", 1, 3800000, 5, 3990000]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv6.lastID, 2, "Cloud Infrastructure & DevOps Setup", 1, 4500000, 18, 5310000]
+    [inv6.lastID, 2, "Cloud Infrastructure & DevOps Setup", 1, 1850000, 5, 1942500]
   );
   await run(
     `INSERT INTO payments (invoice_id, amount_paise, payment_date, method, reference, notes)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [inv6.lastID, 10000000, "2026-11-25", "Bank transfer", "NEFT-2026-99120", "Milestone advance 60% received."]
+    [inv6.lastID, 3500000, "2026-11-25", "Bank transfer", "ENBD-2026-99120", "Milestone advance 60% received via Emirates NBD."]
   );
 
-  // Invoice 7: INV-000007 (Acme Global - Pending/Sent)
+  // Invoice 7: INV-000007 (Al Noor Holdings LLC - Pending/Sent)
   const inv7 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000007",
-      1, // Acme Global
+      1,
       null,
       "2026-12-20",
       "2027-01-20",
       "sent",
-      3000000,
-      540000,
+      1200000,
+      60000,
       0,
       0,
-      3540000,
+      1260000,
       "Annual Zero-Trust WAF & SSL Security Suite renewal.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv7.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 3000000, 18, 3540000]
+    [inv7.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 1200000, 5, 1260000]
   );
 
-  // Invoice 8: INV-000008 (FinEdge Capital - Paid)
+  // Invoice 8: INV-000008 (Gulf Horizon FinTech Ltd - Paid)
   const inv8 = await run(
     `INSERT INTO invoices (invoice_number, customer_id, quote_id, issue_date, due_date, status, subtotal_paise, tax_paise, discount_rate, discount_paise, total_paise, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       "INV-000008",
-      6, // FinEdge Capital
+      6,
       q6.lastID,
       "2026-12-05",
       "2026-12-20",
       "sent",
-      15500000,
-      2790000,
+      5700000,
+      285000,
       0,
       0,
-      18290000,
-      "Institutional investor dashboard & SOC-2 security vault delivery.",
+      5985000,
+      "ADGM institutional investor dashboard & NESA security vault delivery.",
     ]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv8.lastID, 1, "Enterprise Web Application", 1, 12500000, 18, 14750000]
+    [inv8.lastID, 1, "Enterprise Web Platform", 1, 4500000, 5, 4725000]
   );
   await run(
     `INSERT INTO invoice_items (invoice_id, service_id, description, quantity, unit_price_paise, tax_rate, line_total_paise)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
-    [inv8.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 3000000, 18, 3540000]
+    [inv8.lastID, 8, "Zero-Trust Security & SSL Suite", 1, 1200000, 5, 1260000]
   );
   await run(
     `INSERT INTO payments (invoice_id, amount_paise, payment_date, method, reference, notes)
      VALUES (?, ?, ?, ?, ?, ?)`,
-    [inv8.lastID, 18290000, "2026-12-18", "Bank transfer", "RTGS-884102", "Full settlement received via RTGS."]
+    [inv8.lastID, 5985000, "2026-12-18", "Bank transfer", "FAB-884102", "Full settlement received via First Abu Dhabi Bank."]
   );
 
   const data = db.export();

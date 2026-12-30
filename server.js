@@ -230,13 +230,13 @@ const invoiceSchemaReady = (async () => {
 
   await run(
     `INSERT OR IGNORE INTO settings (key, value) VALUES
-      ('business_name', 'SMADemo'),
-      ('business_email', 'billing@smadigital.in'),
-      ('business_phone', '+91 93423 12115'),
-      ('business_address', 'SMA Digital Hub, Tamil Nadu, India'),
-      ('business_gstin', '33ABCDE1234F1Z5'),
+      ('business_name', 'SMA Digital FZ-LLC'),
+      ('business_email', 'billing@smadigital.ae'),
+      ('business_phone', '+971 4 512 8890'),
+      ('business_address', 'Level 14, Boulevard Plaza Tower 1, Downtown Dubai, UAE'),
+      ('business_gstin', '100482910300003'),
       ('invoice_prefix', 'INV'),
-      ('payment_terms', 'Payment due within 15 days of invoice date')`
+      ('payment_terms', 'Payment due within 15 days via UAE Bank Transfer (IBAN) or Corporate Card')`
   );
 
   await run(
@@ -292,19 +292,18 @@ const invoiceSchemaReady = (async () => {
     await run("PRAGMA foreign_keys = ON");
   }
 
-  const [{ cnt: userCount }, { cnt: assetCount }, { cnt: clientUserCount }] = await Promise.all([
+  const [{ cnt: userCount }, gstinRow] = await Promise.all([
     get("SELECT COUNT(*) AS cnt FROM users"),
-    get("SELECT COUNT(*) AS cnt FROM assets"),
-    get("SELECT COUNT(*) AS cnt FROM users WHERE role = 'client'"),
+    get("SELECT value FROM settings WHERE key = 'business_gstin'"),
   ]);
 
-  if (userCount === 0 || (assetCount === 0 && clientUserCount === 0)) {
+  if (userCount === 0 || gstinRow?.value === "33ABCDE1234F1Z5") {
     const { seedDatabase } = require("./seed-demo");
     await seedDatabase(databasePath);
     if (db) db.close();
     db = new SQL.Database(fs.readFileSync(databasePath));
     db.run("PRAGMA foreign_keys = ON");
-    console.log("Auto-seeded demo database on startup.");
+    console.log("Auto-seeded UAE demo database on startup.");
   } else {
     saveDatabase();
   }
@@ -1134,7 +1133,7 @@ app.get("/api/payments/export", async (req, res, next) => {
         return `"${text.replace(/"/g, '""')}"`;
       };
       const rows = [
-        ["Date received", "Invoice number", "Customer", "Method", "Reference", "Amount received (INR)"],
+        ["Date received", "Invoice number", "Customer", "Method", "Reference", "Amount received (AED)"],
         ...payments.map((payment) => [
           payment.payment_date,
           payment.invoice_number,
@@ -1182,7 +1181,7 @@ app.get("/api/payments/export", async (req, res, next) => {
         payment.customer_name,
         payment.method,
         payment.reference || "—",
-        `INR ${(payment.amount_paise / 100).toFixed(2)}`,
+        `AED ${(payment.amount_paise / 100).toFixed(2)}`,
       ];
       const rowHeight = Math.max(
         23,
@@ -1210,7 +1209,7 @@ app.get("/api/payments/export", async (req, res, next) => {
     }
     if (doc.y + 30 > doc.page.height - 36) doc.addPage();
     doc.moveDown(0.5).font("Helvetica-Bold").fontSize(10).fillColor("#1c2434")
-      .text(`Total received: INR ${(totalPaise / 100).toFixed(2)}`, { align: "right" });
+      .text(`Total received: AED ${(totalPaise / 100).toFixed(2)}`, { align: "right" });
     doc.end();
   } catch (error) {
     next(error);
@@ -1617,12 +1616,12 @@ app.get("/api/quotes/:id/pdf", requirePermission("quotes"), async (req, res, nex
     const pageWidth = doc.page.width - 96;
     const pageBottom = doc.page.height - 52;
     const moneyText = (paise) =>
-      `INR ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      `AED ${new Intl.NumberFormat("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
         (Number(paise) || 0) / 100
       )}`;
     const dateText = (value) =>
       value
-        ? new Intl.DateTimeFormat("en-IN", {
+        ? new Intl.DateTimeFormat("en-AE", {
             day: "2-digit",
             month: "short",
             year: "numeric",
@@ -1670,7 +1669,7 @@ app.get("/api/quotes/:id/pdf", requirePermission("quotes"), async (req, res, nex
             business.business_address,
             business.business_phone ? `Mobile/WhatsApp: ${business.business_phone}` : "",
             business.business_email,
-            business.business_gstin ? `GSTIN: ${business.business_gstin}` : "",
+            business.business_gstin ? `TRN: ${business.business_gstin}` : "",
           ].filter(Boolean).join("\n"),
           116,
           65,
@@ -1712,7 +1711,7 @@ app.get("/api/quotes/:id/pdf", requirePermission("quotes"), async (req, res, nex
       .text(customer.name, 48, doc.y + 4, { width: 280 });
     doc.fillColor("#596579").font("Helvetica").fontSize(9)
       .text(
-        [customer.email, customer.phone, customer.address, customer.gstin ? `GSTIN: ${customer.gstin}` : ""]
+        [customer.email, customer.phone, customer.address, customer.gstin ? `TRN: ${customer.gstin}` : ""]
           .filter(Boolean).join("\n"),
         48,
         doc.y + 4,
@@ -1919,12 +1918,12 @@ app.get("/api/invoices/:id/pdf", requirePermission("invoices_send"), async (req,
     const pageWidth = doc.page.width - 96;
     const pageBottom = doc.page.height - 52;
     const moneyText = (paise) =>
-      `INR ${new Intl.NumberFormat("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
+      `AED ${new Intl.NumberFormat("en-AE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(
         (Number(paise) || 0) / 100
       )}`;
     const dateText = (value) =>
       value
-        ? new Intl.DateTimeFormat("en-IN", {
+        ? new Intl.DateTimeFormat("en-AE", {
             day: "2-digit",
             month: "short",
             year: "numeric",
@@ -1984,7 +1983,7 @@ app.get("/api/invoices/:id/pdf", requirePermission("invoices_send"), async (req,
             business.business_address,
             business.business_phone ? `Mobile/WhatsApp: ${business.business_phone}` : "",
             business.business_email,
-            business.business_gstin ? `GSTIN: ${business.business_gstin}` : "",
+            business.business_gstin ? `TRN: ${business.business_gstin}` : "",
           ].filter(Boolean).join("\n"),
           116,
           65,
@@ -2031,7 +2030,7 @@ app.get("/api/invoices/:id/pdf", requirePermission("invoices_send"), async (req,
       .text(customer.name, 48, doc.y + 4, { width: 280 });
     doc.fillColor("#596579").font("Helvetica").fontSize(9)
       .text(
-        [customer.email, customer.phone, customer.address, customer.gstin ? `GSTIN: ${customer.gstin}` : ""]
+        [customer.email, customer.phone, customer.address, customer.gstin ? `TRN: ${customer.gstin}` : ""]
           .filter(Boolean).join("\n"),
         48,
         doc.y + 4,
@@ -2171,14 +2170,14 @@ app.get("/api/settings", async (req, res, next) => {
     const rows = await all("SELECT key, value FROM settings");
     const values = Object.fromEntries(rows.map((row) => [row.key, row.value]));
     res.json({
-      business_name: values.business_name?.trim() || "SMADemo",
-      business_email: values.business_email?.trim() || "billing@smadigital.in",
-      business_phone: values.business_phone?.trim() || "+91 93423 12115",
+      business_name: values.business_name?.trim() || "SMA Digital FZ-LLC",
+      business_email: values.business_email?.trim() || "billing@smadigital.ae",
+      business_phone: values.business_phone?.trim() || "+971 4 512 8890",
       business_address: values.business_address?.trim()
-        || "SMA Digital Hub, Tamil Nadu, India",
-      business_gstin: values.business_gstin || "33ABCDE1234F1Z5",
+        || "Level 14, Boulevard Plaza Tower 1, Downtown Dubai, UAE",
+      business_gstin: values.business_gstin || "100482910300003",
       invoice_prefix: values.invoice_prefix?.trim() || "INV",
-      payment_terms: values.payment_terms?.trim() || "Payment due within 15 days of invoice date",
+      payment_terms: values.payment_terms?.trim() || "Payment due within 15 days via UAE Bank Transfer (IBAN) or Corporate Card",
     });
   } catch (error) {
     next(error);

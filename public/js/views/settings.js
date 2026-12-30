@@ -1,8 +1,8 @@
 /**
  * Business settings, RBAC team permissions, and demo controls
  */
-import { api } from "../api.js?v=6";
-import { state } from "../state.js?v=6";
+import { api } from "../api.js?v=7";
+import { state } from "../state.js?v=7";
 import {
   escapeHtml,
   dateFormat,
@@ -11,8 +11,8 @@ import {
   setPageTitle,
   notify,
   field,
-} from "../utils.js?v=6";
-import { openModal, closeModal } from "../components/modal.js?v=6";
+} from "../utils.js?v=7";
+import { openModal, closeModal } from "../components/modal.js?v=7";
 
 export async function renderSettings(selectedUserId = null, onNavigate = null) {
   setPageTitle("Business settings");
@@ -76,7 +76,7 @@ export async function renderSettings(selectedUserId = null, onNavigate = null) {
             ${field("Business name", "business_name", state.settings.business_name, "text", true)}
             ${field("Email", "business_email", state.settings.business_email, "email")}
             ${field("Phone", "business_phone", state.settings.business_phone)}
-            ${field("GSTIN / Tax ID", "business_gstin", state.settings.business_gstin)}
+            ${field("TRN (Tax Registration Number)", "business_gstin", state.settings.business_gstin)}
             ${field("Invoice prefix", "invoice_prefix", state.settings.invoice_prefix)}
             ${field("Default payment terms", "payment_terms", state.settings.payment_terms)}
             ${field("Business address", "business_address", state.settings.business_address, "textarea", false, true)}

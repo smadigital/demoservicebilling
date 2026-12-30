@@ -1,7 +1,7 @@
 /**
  * Central application state store
  */
-import { api } from "./api.js?v=6";
+import { api } from "./api.js?v=7";
 
 export const state = {
   currentPage: "dashboard",

@@ -1,8 +1,8 @@
 /**
  * Authentication & onboarding views
  */
-import { api } from "../api.js?v=6";
-import { escapeHtml } from "../utils.js?v=6";
+import { api } from "../api.js?v=7";
+import { escapeHtml } from "../utils.js?v=7";
 
 const authScreen = document.querySelector("#auth-screen");
 const appShell = document.querySelector(".app-shell");
@@ -109,21 +109,21 @@ export function showAuthScreen(setupRequired, message = "", onLoginSuccess = nul
       <div class="auth-brand">
         <img class="brand-logo auth-logo" src="/logo.png" alt="SMADemo logo" />
         <span>
-          <strong>SMADemo</strong>
-          <small>Modern billing & invoicing workspace</small>
+          <strong>SMA Digital FZ-LLC</strong>
+          <small>UAE VAT-Compliant Billing & Invoicing</small>
         </span>
       </div>
 
       <div class="auth-demo-banner">
-        <div class="auth-demo-badge"><span>✦</span> <strong>DEMO ACCESS</strong></div>
+        <div class="auth-demo-badge"><span>✦</span> <strong>UAE EXECUTIVE DEMO</strong></div>
         <p class="auth-demo-text">
-          For demo please connect to <strong>SMA Digital Hub</strong> <a href="tel:+919342312115" class="auth-demo-link">+91 93423 12115</a> or visit us <a href="https://www.smadigital.in" target="_blank" rel="noopener noreferrer" class="auth-demo-link">www.smadigital.in</a>
+          Dubai & Abu Dhabi Enterprise Edition (AED · 5% VAT). Connect with <strong>SMA Digital Hub</strong> <a href="tel:+97145128890" class="auth-demo-link">+971 4 512 8890</a> or visit <a href="https://www.smadigital.in" target="_blank" rel="noopener noreferrer" class="auth-demo-link">www.smadigital.in</a>
         </p>
       </div>
 
       <p class="eyebrow">WORKSPACE SIGN IN</p>
       <h1>Welcome back</h1>
-      <p class="auth-description">Sign in to your account to manage invoices, quotes, and billing.</p>
+      <p class="auth-description">Sign in to manage VAT invoices, quotations, customers, and AED payments.</p>
       ${alert}
       <form id="login-form" class="auth-form">
         <div class="field">
